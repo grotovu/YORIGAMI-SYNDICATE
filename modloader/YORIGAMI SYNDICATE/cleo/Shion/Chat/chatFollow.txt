@@ -3496,4 +3496,189 @@ then
     0A93: terminate_this_custom_script
 end
 
+// =========================================================================
+// MODE 11: PERFECT POSSESSION PLACE SWAP (Y + P)
+// =========================================================================
+if
+    0039: 10@ == 11
+then
+    018C: play_sound 1058 at 0.0 0.0 0.0
+    03EB: clear_small_messages_only
+
+    0085: 30@ = 31@
+    000A: 30@ += 116 // MEM_SHION_HANDLE
+    0A8D: 6@ = read_memory 30@ size 4 virtual_protect 0
+
+    // Evaluate combat status
+    4@ = 0
+    01C0: 5@ = player $PLAYER_CHAR wanted_level
+    if
+        0019: 5@ > 0
+    then
+        4@ = 1
+    end
+    if
+        4@ == 0
+    then
+        if or
+            0E47: is_char_fighting $PLAYER_ACTOR
+            0E46: is_char_using_gun $PLAYER_ACTOR
+            02E0: actor $PLAYER_ACTOR firing_weapon
+        then
+            4@ = 1
+        end
+    end
+
+    if
+        0039: 4@ == 1
+    then
+        // Combat / Pursuit Place Swap
+        0209: 1@ = random_int_in_ranges 0 5
+        if
+            0039: 1@ == 0
+        then
+            0ADF: add_text_label "Y_SWC0" text "~y~Jo'on: ~s~\"AHAHAHA! Deal with that crowd for me, sis! Later!\""
+            09C1: add_next_text_to_brief_history 1
+            00BC: show_text_highpriority GXT 'Y_SWC0' time 2500 flag 1
+        end
+        if
+            0039: 1@ == 1
+        then
+            0ADF: add_text_label "Y_SWC1" text "~y~Jo'on: ~s~\"Have fun holdin' 'em off, Shion! I'm takin' your spot!\""
+            09C1: add_next_text_to_brief_history 1
+            00BC: show_text_highpriority GXT 'Y_SWC1' time 2500 flag 1
+        end
+        if
+            0039: 1@ == 2
+        then
+            0ADF: add_text_label "Y_SWC2" text "~y~Jo'on: ~s~\"Tag, you're it! Keep 'em busy over there for me!\""
+            09C1: add_next_text_to_brief_history 1
+            00BC: show_text_highpriority GXT 'Y_SWC2' time 2500 flag 1
+        end
+        if
+            0039: 1@ == 3
+        then
+            0ADF: add_text_label "Y_SWC3" text "~y~Jo'on: ~s~\"Draw their fire for a second! Wait right there!\""
+            09C1: add_next_text_to_brief_history 1
+            00BC: show_text_highpriority GXT 'Y_SWC3' time 2500 flag 1
+        end
+        if
+            0039: 1@ == 4
+        then
+            0ADF: add_text_label "Y_SWC4" text "~y~Jo'on: ~s~\"Swap! Better you takin' the heat over here than me!\""
+            09C1: add_next_text_to_brief_history 1
+            00BC: show_text_highpriority GXT 'Y_SWC4' time 2500 flag 1
+        end
+    else
+        // Peacetime: Check if Jo'on just swapped into the driver seat
+        if
+            0449: actor $PLAYER_ACTOR in_a_car
+        then
+            0209: 1@ = random_int_in_ranges 0 3
+            if
+                0039: 1@ == 0
+            then
+                0ADF: add_text_label "Y_SWV0" text "~y~Jo'on: ~s~\"Thanks for warmin' up the driver's seat, Shion! Guard that curb!\""
+                09C1: add_next_text_to_brief_history 1
+                00BC: show_text_highpriority GXT 'Y_SWV0' time 2500 flag 1
+            end
+            if
+                0039: 1@ == 1
+            then
+                0ADF: add_text_label "Y_SWV1" text "~y~Jo'on: ~s~\"My turn behind the wheel! Wait right there till I swing back!\""
+                09C1: add_next_text_to_brief_history 1
+                00BC: show_text_highpriority GXT 'Y_SWV1' time 2500 flag 1
+            end
+            if
+                0039: 1@ == 2
+            then
+                0ADF: add_text_label "Y_SWV2" text "~y~Jo'on: ~s~\"Trade spots! Watch my old spot while I take this ride!\""
+                09C1: add_next_text_to_brief_history 1
+                00BC: show_text_highpriority GXT 'Y_SWV2' time 2500 flag 1
+            end
+        else
+            // Check if Shion was warped into Jo'on's passenger seat
+            24@ = 0
+            if and
+                0019: 6@ > 0
+                056D: actor 6@ defined
+            then
+                if
+                    0449: actor 6@ in_a_car
+                then
+                    24@ = 1
+                end
+            end
+
+            if
+                0039: 24@ == 1
+            then
+                0209: 1@ = random_int_in_ranges 0 3
+                if
+                    0039: 1@ == 0
+                then
+                    0ADF: add_text_label "Y_SWS0" text "~y~Jo'on: ~s~\"Hold down my wheels, Shion! Don't you dare touch the radio!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWS0' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 1
+                then
+                    0ADF: add_text_label "Y_SWS1" text "~y~Jo'on: ~s~\"Watch the car for me! I'm borrowin' your spot out here!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWS1' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 2
+                then
+                    0ADF: add_text_label "Y_SWS2" text "~y~Jo'on: ~s~\"Stay in the passenger seat! Keep the engine warm for me!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWS2' time 2500 flag 1
+                end
+            else
+                // Standard On-Foot Peacetime Place Swap
+                0209: 1@ = random_int_in_ranges 0 5
+                if
+                    0039: 1@ == 0
+                then
+                    0ADF: add_text_label "Y_SWP0" text "~y~Jo'on: ~s~\"Switch! Hold down this spot while I take yours!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWP0' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 1
+                then
+                    0ADF: add_text_label "Y_SWP1" text "~y~Jo'on: ~s~\"Tag! Keep that pavement warm till I get back, Shion!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWP1' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 2
+                then
+                    0ADF: add_text_label "Y_SWP2" text "~y~Jo'on: ~s~\"Swap places! Don't wander an inch from there!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWP2' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 3
+                then
+                    0ADF: add_text_label "Y_SWP3" text "~y~Jo'on: ~s~\"Move it, we're tradin' spots! Stay put right there!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWP3' time 2500 flag 1
+                end
+                if
+                    0039: 1@ == 4
+                then
+                    0ADF: add_text_label "Y_SWP4" text "~y~Jo'on: ~s~\"Swap! Wait right here and keep your head down!\""
+                    09C1: add_next_text_to_brief_history 1
+                    00BC: show_text_highpriority GXT 'Y_SWP4' time 2500 flag 1
+                end
+            end
+        end
+    end
+
+    0001: wait 2500 ms
+    0A93: terminate_this_custom_script
+end
+
 0A93: terminate_this_custom_script

@@ -5,13 +5,14 @@
 0000: NOP
 script_name "Sh_Warp"
 
-// 0@ = Mode (0 = Static Coordinates, 1 = Attached to Live Actor)
-// Mode 0: 1@ = X, 2@ = Y, 3@ = Z
-// Mode 1: 1@ = Actor Handle
+// 0@ = Mode (0 = Static Blue, 1 = Actor Blue, 2 = Static Purple, 3 = Actor Purple)
+// Mode 0 / 2: 1@ = X, 2@ = Y, 3@ = Z
+// Mode 1 / 3: 1@ = Actor Handle
 0085: 10@ = 0@
 
-if
+if or
     10@ == 0
+    10@ == 2
 then
     0087: 20@ = 1@
     0087: 21@ = 2@
@@ -39,8 +40,9 @@ then
 end
 
 // 1. Calculate Real-Time Render Position
-if
+if or
     10@ == 1
+    10@ == 3
 then
     if or
         11@ <= 0
@@ -122,16 +124,33 @@ else
 end
 
 // Render Double-Layered Coronas at Live Position
-if
-    0021: 5@ > 0.01
+if or
+    10@ == 2
+    10@ == 3
 then
-    04D5: create_corona_at 2@ 3@ 4@ radius 5@ type 0 flare 0 RGB 0 120 255   // Electric Sapphire
-end
+    if
+        0021: 5@ > 0.01
+    then
+        04D5: create_corona_at 2@ 3@ 4@ radius 5@ type 0 flare 0 RGB 170 40 255  // Perfect Possession Purple
+    end
 
-if
-    0021: 6@ > 0.01
-then
-    04D5: create_corona_at 2@ 3@ 4@ radius 6@ type 0 flare 0 RGB 240 250 255 // Pure Luminous Core
+    if
+        0021: 6@ > 0.01
+    then
+        04D5: create_corona_at 2@ 3@ 4@ radius 6@ type 0 flare 0 RGB 245 220 255 // Soft Violet Core
+    end
+else
+    if
+        0021: 5@ > 0.01
+    then
+        04D5: create_corona_at 2@ 3@ 4@ radius 5@ type 0 flare 0 RGB 0 120 255   // Electric Sapphire
+    end
+
+    if
+        0021: 6@ > 0.01
+    then
+        04D5: create_corona_at 2@ 3@ 4@ radius 6@ type 0 flare 0 RGB 240 250 255 // Pure Luminous Core
+    end
 end
 
 goto @FX_Warp_Loop

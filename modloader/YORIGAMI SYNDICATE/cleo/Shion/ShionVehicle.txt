@@ -191,6 +191,8 @@ then
                             00A0: store_actor 10@ position_to 17@ 18@ 19@
                             0A92: create_custom_thread "Shion\FX_Warp.c" 0 17@ 18@ 19@
 
+                            0575: set_actor 10@ pinned_position 0
+                            0638: AS_actor 10@ stay_put 0
                             0792: clear_char_tasks_immediately 10@
                             warp_char_into_car_as_passenger 10@ into_car 24@ passenger_seat 28@
                             task_enter_car_as_passenger 10@ enter_car 24@ passenger_seat 28@ time 5000

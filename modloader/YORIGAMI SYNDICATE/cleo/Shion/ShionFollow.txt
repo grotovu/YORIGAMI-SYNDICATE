@@ -45,7 +45,7 @@ end
 0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
 
 // Protected Doorway & Transition Registers
-1@ = 0    // Dedicated Non-blocking Recall Dialogue Lock Timer (ms)
+1@ = 80   // PlaceSwapKey from INI (Default: 80 = P)
 7@ = 0.0  // Doorway Arrival Z Angle (float)
 077E: get_active_interior_to 8@ // Seed with current interior so spawning indoors does not trigger a false transition
 13@ = 0   // Transition State (0 = Idle, 1 = Wait Mesh, 2 = Doorway Clearance)
@@ -67,6 +67,14 @@ if
     3@ == 0
 then
     3@ = 89
+end
+
+// Read Place Swap Key from Shion.ini (Default: 80 = P)
+0AF0: 1@ = read_int_from_ini_file "cleo\Shion.ini" section "Controls" key "PlaceSwapKey"
+if
+    1@ == 0
+then
+    1@ = 80
 end
 
 :ShionFollow_Loop
@@ -243,8 +251,17 @@ then
             gosub @Identify_Safehouse_Enex
         end
         0085: 8@ = 28@
-        14@ = 0
-        13@ = 1
+
+        // Only pull Shion through doorways if she is NOT ordered to Stay Put
+        0085: 30@ = 31@
+        000A: 30@ += MEM_SHION_STAY_PUT
+        0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+        if
+            0039: 2@ == 0
+        then
+            14@ = 0
+            13@ = 1
+        end
     end
 end
 
@@ -330,15 +347,16 @@ then
             0687: clear_actor 10@ task
             0E96: clear_char_primary_tasks 10@
             0E97: clear_char_secondary_tasks 10@
-            07AF: 12@ = player $PLAYER_CHAR group
-            0631: put_actor 10@ in_group 12@
-            0940: set_group 12@ enters_leaders_vehicle 1
             if
                 0039: 15@ == 1
             then
-                07B3: set_group 12@ give_command 1 // Stay Put
+                07AF: 12@ = player $PLAYER_CHAR group
+                06C9: remove_actor 10@ from_group
                 0638: AS_actor 10@ stay_put 1
             else
+                07AF: 12@ = player $PLAYER_CHAR group
+                0631: put_actor 10@ in_group 12@
+                0940: set_group 12@ enters_leaders_vehicle 1
                 07B3: set_group 12@ give_command 0 // Follow Leader
             end
         end
@@ -389,6 +407,35 @@ then
         end
 
         // -----------------------------------------------------------------
+        // [Y + P] Key: Perfect Possession Place Swap (Same World / Interior)
+        // -----------------------------------------------------------------
+        if and
+            0039: 13@ == 0
+            0AB0: is_key_pressed 3@ // ModifierKey (Y)
+            0AB0: is_key_pressed 1@ // PlaceSwapKey (P)
+        then
+            :Wait_PlaceSwap_YP_Rel
+            wait 50
+            if or
+                0117: player $PLAYER_CHAR wasted
+                0741: actor $PLAYER_ACTOR busted
+                856D: not actor 10@ defined
+                0118: actor 10@ dead
+            then
+                jump @ShionFollow_Loop
+            end
+            if or
+                0AB0: is_key_pressed 3@
+                0AB0: is_key_pressed 1@
+            then
+                jump @Wait_PlaceSwap_YP_Rel
+            end
+
+            gosub @Execute_Perfect_Possession_Swap
+            jump @ShionFollow_Loop
+        end
+
+        // -----------------------------------------------------------------
         // [H] Key: On-Foot Stay Put (Strictly Outside Vehicles, Indoors & Outdoors)
         // -----------------------------------------------------------------
         if and
@@ -423,7 +470,7 @@ then
             0E96: clear_char_primary_tasks 10@
             0E97: clear_char_secondary_tasks 10@
             07AF: 12@ = player $PLAYER_CHAR group
-            07B3: set_group 12@ give_command 1 // Group Hold Ground
+            06C9: remove_actor 10@ from_group
             0638: AS_actor 10@ stay_put 1
 
             // Trigger Jo'on Stay Put Dialogue
@@ -529,6 +576,7 @@ then
                 07B3: set_group 12@ give_command 0
             else
                 // Scenario B: Normal On-Foot Recall
+                0575: set_actor 10@ pinned_position 0
                 0638: AS_actor 10@ stay_put 0
                 0687: clear_actor 10@ task
                 0E96: clear_char_primary_tasks 10@
@@ -585,6 +633,20 @@ then
         end
         
         // -----------------------------------------------------------------
+        // Long-Range Stay Put Ground Pin (Prevents falling when terrain unloads)
+        // -----------------------------------------------------------------
+        if and
+            0039: 15@ == 1
+            0039: 28@ == 0
+            8449: not actor 10@ in_a_car
+            0021: 26@ > 80.0
+        then
+            0575: set_actor 10@ pinned_position 1
+        else
+            0575: set_actor 10@ pinned_position 0
+        end
+
+        // -----------------------------------------------------------------
         // Automatic On-Foot Catch-Up Warp (Distance > 45m)
         // -----------------------------------------------------------------
         if and
@@ -600,12 +662,12 @@ then
         end
 
         // -----------------------------------------------------------------
-        // Hard Despawn Fallback (Distance > 130m, strictly outdoors only)
+        // Hard Despawn Fallback (Distance > 130m, strictly outdoors & following)
         // -----------------------------------------------------------------
         if and
             0039: 28@ == 0 // Never hard despawn while inside interiors
             0021: 26@ > 130.0
-            8039: not 15@ == 2
+            0039: 15@ == 0 // Keep Shion parked if ordered to Stay Put (Mode 1 or 2)
         then
             // Trigger MODE 2: SHION LOST BANTER (> 130m AWAY)
             0A92: create_custom_thread "Shion\Chat\chatFollow.c" 2
@@ -630,17 +692,56 @@ then
         end
     end
 
+    // Cross-Interior [G] Recall: Allow pulling Stay-Put Shion into current interior
+    if and
+        803B: not 28@ == 27@
+        0019: 15@ > 0
+        8449: not actor $PLAYER_ACTOR in_a_car
+        816B: not fading
+        8E25: not is_on_cutscene
+        0AB0: is_key_pressed 71 // G Key
+        8AB0: not is_key_pressed 3@ // ModifierKey (Y) NOT held
+    then
+        :Wait_CrossInt_G_Rel
+        wait 50
+        if or
+            0117: player $PLAYER_CHAR wasted
+            0741: actor $PLAYER_ACTOR busted
+            856D: not actor 10@ defined
+            0118: actor 10@ dead
+        then
+            jump @ShionFollow_Loop
+        end
+        if
+            0AB0: is_key_pressed 71
+        then
+            jump @Wait_CrossInt_G_Rel
+        end
+
+        0575: set_actor 10@ pinned_position 0
+        039E: set_actor 10@ locked 0 while_in_car
+        0638: AS_actor 10@ stay_put 0
+        15@ = 0
+        0085: 30@ = 31@
+        000A: 30@ += MEM_SHION_STAY_PUT
+        0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
+
+        0ABA: terminate_all_custom_scripts_with_this_name "Sh_FolC"
+        0A92: create_custom_thread "Shion\Chat\chatFollow.c" 8
+        gosub @Execute_Shion_OnFoot_Warp
+    end
+
     // Group Membership Watchdog
     07AF: 12@ = player $PLAYER_CHAR group
     if
         86EE: not actor 10@ in_group 12@
     then
-        // ADD THIS CHECK: If she is holding the car seat, DO NOT put her in the group!
+        // Only re-attach to player group if NOT ordered to Stay Put (Mode 1 or 2)
         0085: 30@ = 31@
         000A: 30@ += MEM_SHION_STAY_PUT
         0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
         if
-            8039: not 2@ == 2
+            0039: 2@ == 0
         then
             0085: 30@ = 31@
             000A: 30@ += MEM_INTENTIONAL_DISM // Intentional Dismissal Flag
@@ -672,8 +773,354 @@ goto @ShionFollow_Loop
 // SUBROUTINES
 // =========================================================================
 
+// =========================================================================
+// SUBROUTINE: PERFECT POSSESSION PLACE SWAP (Y + P)
+// Swaps Jo'on & Shion coordinates, placing Shion into Stay Put at Jo'on's old spot
+// =========================================================================
+:Execute_Perfect_Possession_Swap
+// Guard 1: Check player form (Jo'on active) and Priority Lock (< Tier 4)
+0085: 30@ = 31@
+000A: 30@ += MEM_PLAYER_FORM
+0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+if
+    8039: not 2@ == 1
+then
+    return
+end
+
+0085: 30@ = 31@
+000A: 30@ += MEM_PRIORITY_LOCK
+0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+if
+    0029: 2@ >= 4
+then
+    018C: play_sound 1057 at 0.0 0.0 0.0
+    return
+end
+
+// Guard 2: Block while airborne, in water, or swimming on foot
+if
+    8449: not actor $PLAYER_ACTOR in_a_car
+then
+    if or
+        0818: actor $PLAYER_ACTOR in_air
+        04AD: actor $PLAYER_ACTOR in_water
+        0965: actor $PLAYER_ACTOR swimming
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        return
+    end
+else
+    03C0: 2@ = actor $PLAYER_ACTOR car
+    if
+        056E: car 2@ defined
+    then
+        046C: 2@ = car 2@ driver
+        if
+            87D6: not 2@ == $PLAYER_ACTOR
+        then
+            018C: play_sound 1057 at 0.0 0.0 0.0
+            return
+        end
+    end
+end
+
+if
+    8449: not actor 10@ in_a_car
+then
+    if or
+        0818: actor 10@ in_air
+        04AD: actor 10@ in_water
+        0965: actor 10@ swimming
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        return
+    end
+end
+
+// Guard 3: Inspect vehicle states and passenger eligibility
+18@ = 0 // Jo'on's vehicle handle (0 = On Foot)
+29@ = 0 // Shion's vehicle handle (0 = On Foot)
+7@ = -1 // Target passenger seat for Shion (if Jo'on is driving)
+
+if
+    0449: actor $PLAYER_ACTOR in_a_car
+then
+    03C0: 18@ = actor $PLAYER_ACTOR car
+    if
+        856E: not car 18@ defined
+    then
+        return
+    end
+    0227: 2@ = car 18@ health
+    if or
+        0119: car 18@ wrecked
+        02BF: car 18@ sunk
+        01F3: car 18@ in_air
+        002B: 250 >= 2@
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        return
+    end
+
+    // Verify Shion can sit in a passenger seat of Jo'on's vehicle
+    0085: 26@ = 18@
+    gosub @Check_Swap_Vehicle_Valid
+    if
+        0039: 2@ == 0
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        03EB: clear_small_messages_only
+        0AD1: show_formatted_text_highpriority "~r~Vehicle has no passenger seat for Shion!" time 2000
+        return
+    end
+
+    // Find open passenger seat (0, 1, or 2)
+    01EA: 2@ = car 18@ max_passengers
+    if
+        0431: car 18@ passenger_seat_free 0
+    then
+        7@ = 0
+    else
+        if
+            2@ > 1
+        then
+            if
+                0431: car 18@ passenger_seat_free 1
+            then
+                7@ = 1
+            else
+                if
+                    2@ > 2
+                then
+                    if
+                        0431: car 18@ passenger_seat_free 2
+                    then
+                        7@ = 2
+                    end
+                end
+            end
+        end
+    end
+
+    if
+        0 > 7@
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        03EB: clear_small_messages_only
+        0AD1: show_formatted_text_highpriority "~r~All passenger seats are occupied!" time 2000
+        return
+    end
+end
+
+if
+    0449: actor 10@ in_a_car
+then
+    03C0: 29@ = actor 10@ car
+    if
+        856E: not car 29@ defined
+    then
+        return
+    end
+    0227: 2@ = car 29@ health
+    if or
+        0119: car 29@ wrecked
+        02BF: car 29@ sunk
+        01F3: car 29@ in_air
+        002B: 250 >= 2@
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        return
+    end
+
+    // Verify Shion's vehicle supports passenger seating
+    0085: 26@ = 29@
+    gosub @Check_Swap_Vehicle_Valid
+    if
+        0039: 2@ == 0
+    then
+        018C: play_sound 1057 at 0.0 0.0 0.0
+        return
+    end
+end
+
+// Block swapping if both sisters are already inside the exact same vehicle
+if and
+    0019: 18@ > 0
+    0019: 29@ > 0
+    003B: 18@ == 29@
+then
+    018C: play_sound 1057 at 0.0 0.0 0.0
+    return
+end
+
+// -------------------------------------------------------------------------
+// SNAPSHOT POSITIONS & ANGLES BEFORE MOVING EITHER SISTER
+// -------------------------------------------------------------------------
+if
+    0039: 18@ == 0
+then
+    00A0: store_actor $PLAYER_ACTOR position_to 20@ 21@ 22@
+    000F: 22@ -= 1.0
+    0172: 16@ = actor $PLAYER_ACTOR Z_angle
+end
+
+if
+    0039: 29@ == 0
+then
+    00A0: store_actor 10@ position_to 23@ 24@ 25@
+    000F: 25@ -= 1.0
+    0172: 17@ = actor 10@ Z_angle
+else
+    00AA: store_car 29@ position_to 23@ 24@ 25@
+end
+
+// Refresh renderer at destination before moving player
+04E4: refresh_game_renderer_at 23@ 24@
+
+// Clear Shion's pin and active tasks before repositioning
+0575: set_actor 10@ pinned_position 0
+039E: set_actor 10@ locked 0 while_in_car
+0638: AS_actor 10@ stay_put 0
+0687: clear_actor 10@ task
+0E96: clear_char_primary_tasks 10@
+0E97: clear_char_secondary_tasks 10@
+
+// Remove both sisters from their current vehicles if seated
+if
+    0019: 18@ > 0
+then
+    0792: disembark_instantly_actor $PLAYER_ACTOR
+end
+
+if
+    0019: 29@ > 0
+then
+    0792: disembark_instantly_actor 10@
+end
+
+// -------------------------------------------------------------------------
+// STEP 1: PLACE JO'ON AT SHION'S SPOT (OR STEERING WHEEL OF SHION'S CAR)
+// -------------------------------------------------------------------------
+if
+    0019: 29@ > 0
+then
+    // Eject any non-player NPC driver from Shion's car before taking the wheel
+    046C: 2@ = car 29@ driver
+    if
+        0019: 2@ > 0
+    then
+        if and
+            056D: actor 2@ defined
+            87D6: not 2@ == $PLAYER_ACTOR
+            803B: not 2@ == 10@
+        then
+            0792: disembark_instantly_actor 2@
+        end
+    end
+    072A: put_actor $PLAYER_ACTOR into_car 29@ driverseat
+else
+    08C7: put_actor $PLAYER_ACTOR at 23@ 24@ 25@ dont_warp_gang
+    0173: set_actor $PLAYER_ACTOR Z_angle_to 17@
+end
+
+// -------------------------------------------------------------------------
+// STEP 2: PLACE SHION AT JO'ON'S SPOT (OR PASSENGER SEAT OF JO'ON'S CAR)
+// -------------------------------------------------------------------------
+if
+    0019: 18@ > 0
+then
+    warp_char_into_car_as_passenger 10@ into_car 18@ passenger_seat 7@
+    task_enter_car_as_passenger 10@ enter_car 18@ passenger_seat 7@ time 5000
+
+    15@ = 2
+    0085: 30@ = 31@
+    000A: 30@ += MEM_SHION_STAY_PUT
+    0A8C: write_memory 30@ size 4 value 2 virtual_protect 0
+
+    039E: set_actor 10@ locked 1 while_in_car
+    07AF: 12@ = player $PLAYER_CHAR group
+    06C9: remove_actor 10@ from_group
+else
+    00A1: put_actor 10@ at 20@ 21@ 22@
+    0860: link_actor 10@ to_interior 28@
+    0173: set_actor 10@ Z_angle_to 16@
+
+    15@ = 1
+    0085: 30@ = 31@
+    000A: 30@ += MEM_SHION_STAY_PUT
+    0A8C: write_memory 30@ size 4 value 1 virtual_protect 0
+
+    07AF: 12@ = player $PLAYER_CHAR group
+    06C9: remove_actor 10@ from_group
+    0638: AS_actor 10@ stay_put 1
+end
+
+// -------------------------------------------------------------------------
+// STEP 3: PURPLE PERFECT POSSESSION FX & BANTER
+// -------------------------------------------------------------------------
+0ABA: terminate_all_custom_scripts_with_this_name "Sh_Warp"
+0A92: create_custom_thread "Shion\FX_Warp.c" 3 $PLAYER_ACTOR 0.0 0.0
+0A92: create_custom_thread "Shion\FX_Warp.c" 3 10@ 0.0 0.0
+018C: play_sound 1058 at 0.0 0.0 0.0
+
+0ABA: terminate_all_custom_scripts_with_this_name "Sh_FolC"
+0A92: create_custom_thread "Shion\Chat\chatFollow.c" 11
+return
+
+// Helper: Validates car 26@ has a real passenger seat for Shion (2@ = 1 valid, 0 invalid)
+:Check_Swap_Vehicle_Valid
+2@ = 1
+01EA: 27@ = car 26@ max_passengers
+if
+    27@ <= 0
+then
+    2@ = 0
+    return
+end
+
+0441: 27@ = car 26@ model
+if or
+    27@ == 432 // Rhino
+    27@ == 520 // Hydra
+    27@ == 425 // Hunter
+    27@ == 476 // Rustler
+    27@ == 512 // Cropduster
+    27@ == 513 // Stuntplane
+    27@ == 469 // Sparrow
+    27@ == 447 // Seasparrow
+then
+    2@ = 0
+    return
+end
+
+if or
+    27@ == 571 // Kart
+    27@ == 568 // Bandito
+    27@ == 471 // Quadbike
+    27@ == 539 // Vortex
+    27@ == 530 // Forklift
+    27@ == 572 // Mower
+    27@ == 574 // Sweeper
+    27@ == 486 // Dozer
+then
+    2@ = 0
+    return
+end
+
+if or
+    27@ == 406 // Dumper
+    27@ == 485 // Baggage
+    27@ == 583 // Tug
+then
+    2@ = 0
+    return
+end
+return
+
 // --- EXECUTE SHION ON-FOOT HITODAMA WARP ---
 :Execute_Shion_OnFoot_Warp
+0575: set_actor 10@ pinned_position 0
 00A0: store_actor 10@ position_to 23@ 24@ 25@
 0A92: create_custom_thread "Shion\FX_Warp.c" 0 23@ 24@ 25@
 
