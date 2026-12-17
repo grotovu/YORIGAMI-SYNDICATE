@@ -46,7 +46,7 @@ Every secondary script executes an identical connection routine upon initializat
 
 | Offset | Constant Name | Type | Description | Primary Writers | Primary Readers |
 |---|---|---|---|---|---|
-| `0` | `MEM_SAVE_SLOT` | int | Active GTA SA save slot (0–8). | `yorigami.cs`, `Joon.cs` | All persistent scripts |
+| `0` | `MEM_SAVE_SLOT` | int | Active GTA SA save slot (0–8; `0` = New Game / unsaved). | `yorigami.cs` | All persistent scripts |
 | `4` | `MEM_SHION_BUSY` | int (enum) | Locks companion AI during atomic actions: `0` = Idle, `1` = Generic Busy (scavenge, dine, parachute), `2` = Hitodama Carjack Swoop, `3` = Hitodama Carjack Cabin Sequence. | `ShionScav`, `ShionChute`, `ShionBurglary`, `foodDiner`, `ShionJack` | `SpawnShion`, `ShionControl`, `ShionFollow`, `FX_ShionHitodama` |
 | `8` | `MEM_INTENTIONAL_DISM` | int (bool) | Flags that companion dismissal was intentional (suppresses death handling). | `Joon.cs`, `Entourage.cs` | `ShionFollow`, `SpawnShion` |
 | `12` | `MEM_PLAYER_FORM` | int | Active protagonist identity: `0` = CJ, `1` = Jo'on, `2` = Shion. | `Joon.cs` | `SpawnShion`, `yorigami`, `ShionCombat`, `ShionRetaliation` |
@@ -184,6 +184,7 @@ Tier 0 (Value: 0)  ──>  Channel Clear / Available
 
 ### `Joon.txt` (`Y_Joon`)
 * **State Machine:** Governs `MEM_PLAYER_FORM` (`0` = CJ, `1` = Jo'on, `2` = Shion).
+* **New Game (Slot `0`) Startup Guard:** Queries `0E2C: get_current_save_slot` directly (avoiding stale `MEM_SAVE_SLOT` races during Pause Menu reloads) and gates `StartupPlayerCharacter` auto-transforms strictly behind saved slots (`1`–`8`). On Slot `0` (New Game), `Joon.cs` clears any stashed weapon slot and leaves CJ intact through the opening cutscenes; players can then transform manually via `"JOON"`, `"POVERTY"`, `Y + L`, or recruiting Shion, or save and reload into Slots `1`–`8`. Also syncs tracked slot `4@` inside `:OnSaveConfirmationCallback` so saving from Slot `0` into Slots `1`–`8` does not trigger a false mid-save reload reset.
 * **Tag-Team Swapping (`Y + L` / Cheats "JOON" & "POVERTY"):**
   1. Records current weapon slot via `0470` and a 1-indexed lookup table into local `20@`.
   2. If transforming to Shion: stashes Jo'on's current slot weapon and ammo into heap offsets `MEM_JOON_STASH_WEAPON` (`136`) and `MEM_JOON_STASH_AMMO` (`140`), purges player model with clothes rebuild, loads special actor `'shion'` into `#SPECIAL01`, gives designated weapon stored in `MEM_SHION_WEAPON_ID` (`124`), and restores target weapon slot.
@@ -747,7 +748,7 @@ cleo\
 2. **Load Game Execution (Boot / Death / Slot Change Watchdogs):**
    * Scripts monitor `MEM_SAVE_SLOT` and detect when the slot index changes from previous baseline or when player despawns during load screens.
    * `yorigami.cs` reads all perk allocations from `yorigami.ini`, calculates total spent points, sets available points, and synchronizes baseline cash tracker `1@` to live wallet.
-   * `Joon.cs` reads `StartupPlayerCharacter` from `Shion.ini`:
+   * `Joon.cs` queries `0E2C: get_current_save_slot` directly; on Slot `0` (New Game), it keeps CJ intact and skips auto-transformation, while on saved slots (`1`–`8`) it reads `StartupPlayerCharacter` from `Shion.ini`:
      * Mode 0: Reverts player to CJ.
      * Mode 1: Rebuilds player model into Jo'on (`#SPECIAL01`), clears gang hostility, and loads stashed weapon from `ShionWeapon.ini`.
      * Mode 2: Rebuilds player model into Shion (`#SPECIAL01`), equips weapon from `ShionWeapon.ini`, and suppresses companion ped.
@@ -763,7 +764,7 @@ The following table details the cross-script dependencies for every component in
 | Component | Source File | Triggers / Activators | Heap Writes | Heap Reads | Target Files / Worker Threads |
 |---|---|---|---|---|---|
 | **Master Heap** | `Y_Brain.txt` | CLEO boot | Base buffer allocated | None | Connects all scripts via struct `Y_Brain` |
-| **Identity & Form** | `Joon.txt` | `Y + L`, "JOON", "POVERTY", Boot, `MEM_TAG_SWITCH_REQ` | `MEM_PLAYER_FORM`, `MEM_JOON_STASH_*`, `MEM_INTENTIONAL_DISM`, `MEM_TAG_SWITCH_REQ` | `MEM_SAVE_SLOT`, `MEM_SHION_HANDLE`, `MEM_SHION_WEAPON_ID`, `MEM_TAG_SWITCH_REQ` | Spawns `FX_SwitchBurst`, `JoonSmoke`, arbitrates aerial mid-air tag swaps into Jo'on; drives `SpawnShion` |
+| **Identity & Form** | `Joon.txt` | `Y + L`, "JOON", "POVERTY", Boot, `MEM_TAG_SWITCH_REQ` | `MEM_PLAYER_FORM`, `MEM_JOON_STASH_*`, `MEM_INTENTIONAL_DISM`, `MEM_TAG_SWITCH_REQ` | `MEM_SHION_HANDLE`, `MEM_SHION_WEAPON_ID`, `MEM_TAG_SWITCH_REQ` | Queries `0E2C` directly for Slot `0` New Game protection; spawns `FX_SwitchBurst`, `JoonSmoke`, arbitrates aerial mid-air tag swaps into Jo'on; drives `SpawnShion` |
 | **Companion Manager** | `SpawnShion.txt` | "SHION", Proximity to hangouts, `Y + H`, `Y + Z` (Hitodama), Pimping mission (`$162 == 1`) in 2-seater | `MEM_SHION_HANDLE`, `MEM_SHION_RECRUITED`, `MEM_SHION_PRES_*`, `MEM_SHION_CHUTE_OBJ` | `MEM_PLAYER_FORM`, `MEM_SHION_BUSY`, `MEM_PRIORITY_LOCK`, `MEM_SHION_CHUTE_OBJ` | Spawns `FX_Warp`, `FX_ShionHitodama`, `ShionJack`, automates 2-seater pimping form transitions, purges stray parachutes, and runs all `Shion*.c` workers |
 | **Prestige Engine** | `yorigami.txt` | Wallet change, `Y + J` (Flex), Save disk | `MEM_SAVE_SLOT`, `MEM_TOTAL_POINTS`, `MEM_AVAIL_POINTS`, `MEM_FLEX_SIGNAL` | `MEM_CONTRACT_ESCROW`, `MEM_ALLOC_*` | Spawns `FX_FLEX`, launches all `Yorigami\*.c` perks |
 | **Prestige Menu** | `Yorigami\Menu.txt` | `Y + M` on foot, `Space`/`Sprint` for tutorials | `MEM_ALLOC_*`, `MEM_AVAIL_POINTS`, `MEM_TOTAL_POINTS`, `MEM_CONTRACT_ESCROW` | `MEM_AVAIL_POINTS`, `MEM_TOTAL_POINTS` | Reads/writes `YorigamiPerks.ini`, communicates with `yorigami.cs` |
