@@ -3537,7 +3537,7 @@ then
         if
             0039: 1@ == 0
         then
-            0ADF: add_text_label "Y_SWC0" text "~y~Jo'on: ~s~\"AHAHAHA! Deal with that crowd for me, sis! Later!\""
+            0ADF: add_text_label "Y_SWC0" text "~y~Jo'on: ~s~\"AHAHAHA! Deal with that crowd for me, sis!\""
             09C1: add_next_text_to_brief_history 1
             00BC: show_text_highpriority GXT 'Y_SWC0' time 2500 flag 1
         end
@@ -3624,7 +3624,7 @@ then
                 if
                     0039: 1@ == 1
                 then
-                    0ADF: add_text_label "Y_SWS1" text "~y~Jo'on: ~s~\"Watch the car for me! I'm borrowin' your spot out here!\""
+                    0ADF: add_text_label "Y_SWS1" text "~y~Jo'on: ~s~\"Watch the ride for me! I'm borrowin' your spot out here!\""
                     09C1: add_next_text_to_brief_history 1
                     00BC: show_text_highpriority GXT 'Y_SWS1' time 2500 flag 1
                 end
@@ -3669,7 +3669,7 @@ then
                 if
                     0039: 1@ == 4
                 then
-                    0ADF: add_text_label "Y_SWP4" text "~y~Jo'on: ~s~\"Swap! Wait right here and keep your head down!\""
+                    0ADF: add_text_label "Y_SWP4" text "~y~Jo'on: ~s~\"Swap! Wait right there and keep your head down!\""
                     09C1: add_next_text_to_brief_history 1
                     00BC: show_text_highpriority GXT 'Y_SWP4' time 2500 flag 1
                 end
