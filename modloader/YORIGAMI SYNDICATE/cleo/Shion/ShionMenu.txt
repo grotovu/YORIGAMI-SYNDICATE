@@ -92,8 +92,23 @@ end
 // =========================================================================
 gosub @Check_Inside_Safehouse
 
+// Verify Shion is physically in the same interior (or floating as Hitodama)
+23@ = 1 // 1 = Companion present or Hitodama
 if
+    10@ > 0 // Shion is currently in physical ped form
+then
+    077E: get_active_interior_to 28@
+    09E8: 27@ = actor 10@ active_interior
+    if
+        803B: not 28@ == 27@
+    then
+        23@ = 0 // Shion was left outside/in another interior!
+    end
+end
+
+if and
     18@ == 1 // Player is confirmed inside a Safehouse!
+    23@ == 1 // Shion is in the same world/room!
 then
     // Only prompt if not currently in a vehicle, fully controllable, and channel is not Tier 4 locked
     0085: 30@ = 31@
