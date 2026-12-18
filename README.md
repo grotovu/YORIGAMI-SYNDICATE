@@ -75,7 +75,7 @@ You will need a standard downgraded, mod-ready GTA SA setup:
   * **Hold `Y` + `T`** — Talk to Shion (triggers contextual banter on command)
   * **Hold `TAB`** — Contextual interactions (open Shion's settings in safehouses, order at diners, or hand off burglary loot to Shion)
   * **`JUMP` (as Shion, unarmed/knuckles)** — Hitodama Jump (requires 10+ *Jo'on's Bling* & *Vehicle Smasher*)
-  * **`LMB` (descending mid-air / falling)** — Trigger **Cash Crash** meteor dive (tags in Jo'on mid-air if playing as Shion; requires 10+ *Jo'on's Bling* & *Vehicle Smasher*)
+  * **`LMB` (descending mid-air / falling)** — Trigger **Excavator** dive (tags in Jo'on mid-air if playing as Shion; requires 10+ *Jo'on's Bling* & *Vehicle Smasher*)
 
 ---
 
@@ -96,7 +96,7 @@ Every $10,000 you spend or lose in the game earns you 1 **Y-Point** (praying to 
 * **Jo'on (Greed & Wealth):**
   * *Jo'on's Bling:* Fists damage boost. Locking onto someone and punching lets you do a fast gap-closing dash with 2 seconds of bullet immunity ("graze").
   * *Vehicle Smasher:* Lets you punch cars until they blow up, _because cars are nothing but containers of petroleum._
-  * *Cash Crash (Synergy — 10+ Bling & Smasher):* Unlocks Shion's Hitodama high jump (with airborne fall immunity) and an explosive meteor dive (`LMB` while falling) that tags Jo'on in mid-air and wrecks whatever vehicle you slam onto.
+  * *Excavator (Synergy — 10+ Bling & Smasher):* Unlocks Shion's Hitodama high jump (with airborne fall immunity) and an explosive meteor dive (`LMB` while falling) that tags Jo'on in mid-air and wrecks whatever vehicle you slam onto.
   * *Taxi Extortion:* Vastly increases the payout of Taxi sub-mission fares. (Limitless scaling. Once you're maxed out, dump your extra Y-Points here for stupid amounts of money extorted per fare.)
   * *Midas Magnet:* Pulls cash pickups straight to you from far away. No more running to pick up money. _Wealth naturally comes to you._
   * *Drip Worship:* Raises sex appeal and charms civilians, drug dealers, and rival gang members into your entourage (`Aim` + `G`).

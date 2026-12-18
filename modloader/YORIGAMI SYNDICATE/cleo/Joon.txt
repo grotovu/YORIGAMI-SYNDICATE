@@ -315,7 +315,7 @@ then
 end
 
 // =========================================================================
-// AERIAL TAG-SWAP LISTENER (Catches Cash Crash Shion -> Jo'on Requests)
+// AERIAL TAG-SWAP LISTENER (Catches Excavator Shion -> Jo'on Requests)
 // =========================================================================
 0085: 30@ = 31@
 000A: 30@ += MEM_TAG_SWITCH_REQ

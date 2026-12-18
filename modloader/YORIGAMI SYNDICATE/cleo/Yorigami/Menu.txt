@@ -788,7 +788,7 @@ then
     if
         0039: 2@ == 9
     then
-        0AF0: 7@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "StripParachute"
+        0AF0: 7@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "StripParachute"
         if
             0039: 7@ == 1
         then
@@ -797,7 +797,7 @@ then
             8@ = 1
         end
 
-        0AF1: write_int 8@ to_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "StripParachute"
+        0AF1: write_int 8@ to_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "StripParachute"
         018C: play_sound 1058 at 0.0 0.0 0.0
         gosub @Refresh_Preferences_Numbers
         wait 200
@@ -987,7 +987,7 @@ return
 08EE: set_panel 0@ column 0 row 8 text_1number GXT 'YOR_P08' number 7@
 
 // Row 9: Auto-Strip Parachute
-0AF0: 7@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "StripParachute"
+0AF0: 7@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "StripParachute"
 08EE: set_panel 0@ column 0 row 9 text_1number GXT 'YOR_P09' number 7@
 return
 
@@ -1083,9 +1083,9 @@ then
             end
             0085: 12@ = 11@
             0072: 12@ /= 10@
-            0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~+1 Melee/Knuckle DMG per pt.~n~~g~Cap: %d Pts (+%d DMG).~n~~y~10+ Bling & Smasher: Cash Crash." 12@ 11@
+            0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~+1 Melee/Knuckle DMG per pt.~n~~g~Cap: %d Pts (+%d DMG).~n~~y~10+ Bling & Smasher: Excavator." 12@ 11@
         else
-            0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~+1 Melee/Knuckle DMG per pt.~n~~g~Limitless DMG.~n~~y~10+ Bling & Smasher: Cash Crash."
+            0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~+1 Melee/Knuckle DMG per pt.~n~~g~Limitless DMG.~n~~y~10+ Bling & Smasher: Excavator."
         end
     end
 
@@ -1103,9 +1103,9 @@ then
         if
             0019: 11@ > 0
         then
-            0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch & explode cars.~n~~y~Shield: %d Pts | Cap: %d Pts.~n~~g~10+ Bling & Smasher: Cash Crash." 10@ 11@
+            0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch & explode cars.~n~~y~Shield: %d Pts | Cap: %d Pts.~n~~g~10+ Bling & Smasher: Excavator." 10@ 11@
         else
-            0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch & explode cars.~n~~y~Shield: %d Pts | Limitless DMG.~n~~g~10+ Bling & Smasher: Cash Crash." 10@
+            0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch & explode cars.~n~~y~Shield: %d Pts | Limitless DMG.~n~~g~10+ Bling & Smasher: Excavator." 10@
         end
     end
 
@@ -1360,7 +1360,7 @@ then
     if
         0039: 2@ == 9 // StripParachute
     then
-        0ACE: print_help_formatted "~y~Auto-Strip Parachute~n~~w~Strips chute in freefall to allow Cash Crash.~n~~g~1 = Auto-strip | 0 = Chute priority."
+        0ACE: print_help_formatted "~y~Auto-Strip Parachute~n~~w~Strips chute in freefall to allow Excavator.~n~~g~1 = Auto-strip | 0 = Chute priority."
     end
 end
 return
@@ -1377,13 +1377,13 @@ then
     if
         0039: 2@ == 0 // Jo'on's Bling
     then
-        0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~Target ped & punch to dash w/ shield.~n~~s~10+ Bling & Smasher: LMB mid-fall for Cash Crash."
+        0ACE: print_help_formatted "~y~Jo'on's Bling~n~~w~Target ped & punch to dash w/ shield.~n~~s~10+ Bling & Smasher: LMB mid-fall for Excavator."
     end
 
     if
         0039: 2@ == 1 // Vehicle Smasher
     then
-        0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch cars to wreck. 10 pts: Blast Shield.~n~~s~10+ Bling & Smasher: LMB mid-fall for Cash Crash."
+        0ACE: print_help_formatted "~y~Vehicle Smasher~n~~w~Punch cars to wreck. 10 pts: Blast Shield.~n~~s~10+ Bling & Smasher: LMB mid-fall for Excavator."
     end
 
     if
