@@ -34,7 +34,7 @@ You will need a standard downgraded, mod-ready GTA SA setup:
 1. **Initial Setup:** Open the `_FIRST TIME INSTALL (New Players)` folder and drag the `modloader` folder inside it directly into your root GTA San Andreas directory.  
    *(This configures required default `.ini` settings, base structure, and initial data folders).*
 2. **Main Mod Content:** Drag the main `modloader` folder from the release zip into your root GTA San Andreas directory.
-3. **Important (Particle Effects):** Drag the `models` folder (containing `models/effects/joon_gold` and `models/effects/shion_misfortune`) straight into your base GTA San Andreas directory.  
+3. **Important (Particle Effects):** Drag the `models` folder (containing `models/effects/joon_gold`, `models/effects/shion_misfortune`, and `models/effects/yori_petals`) straight into your base GTA San Andreas directory.  
    *Note: EffectLoader does not read from Modloader, so custom particle textures must be placed directly into your base game's `models/effects` folder.*
 4. **EffectLoader:** Ensure `EffectLoader.asi` is in your main GTA SA root directory if you do not have it already.
 5. **Recommended (`SkinArmor`):** In `_Optional Tweaks`, drop the `SkinArmor` folder straight into your `modloader`. This prevents anime player models from warping into body-stretched monstrosities during missions and cutscenes that force clothing changes on CJ (such as Burglary, 555 We Tip, Key to Her Heart, etc.).
@@ -59,11 +59,12 @@ You will need a standard downgraded, mod-ready GTA SA setup:
   * Type `SHION` — Spawn Shion as a companion (if you're playing as Jo'on)
   * Type `BRIBE` — Pay off your wanted level using cash
 * **Hotkeys:**
-  * **Hold `Y` + `L`** — Instant swap between Jo'on and Shion (Perfect Possession)
+  * **Hold `Y` + `L`** — Instant tag-team character swap between Jo'on and Shion
+  * **Hold `Y` + `P`** — **Perfect Possession Place Swap:** Instantly swap physical places with Shion within the same interior/world. Disperses a gust of cherry blossom petals, places Shion into Stay Put at your old spot, or swaps between seats across passenger-capable vehicles (warping Jo'on behind the steering wheel and Shion into an open passenger seat)
   * **Hold `Y` + `H`** — Toggle Shion between physical ped and floating Hitodama (ghost) form
   * **Hold `Y` + `B`** — Toggle Shion stance (Peaceful / Hostile)
-  * **`H`** — Stay put / hold ground on foot (or stay inside vehicle when dismounting)
-  * **`G`** — Recall Shion (single-tap to break combat lock, double-tap to warp on foot; warp into vehicle or swap passenger seats while driving)
+  * **`H`** — Stay put / hold ground on foot (or stay inside vehicle when dismounting; persists across long distances without despawning)
+  * **`G`** — Recall Shion (single-tap to break combat lock, double-tap to warp on foot, or recall across interiors; warp into vehicle from foot or transfer from another parked car, and cycle passenger seats while driving)
   * **Hold `Y` + `M`** — Open the Prestige perk menu  
     *(Press **`SPACE`** while hovering over any perk for an in-depth gameplay guide & controls)*
   * **Hold `Y` + `J`** — Didier Sachs Flex (throw money to buy Y-Points directly)
