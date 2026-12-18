@@ -158,7 +158,7 @@ The mod saves lifetime stats per save slot in the `savedata/` folder:
 ## 📖 Technical Documentation
 
 For developers, modders, or anyone who wants an exhaustive look under the hood:
-* Check out the **[Full Mod Documentation & Memory Map](https://github.com/grotovu/YORIGAMI-SYNDICATE/blob/main/modloader/YORIGAMI%20SYNDICATE/cleo/documentation/Documentation.md)** for detailed breakdowns on:
+* See the **[Full Mod Documentation & Memory Map](https://github.com/grotovu/YORIGAMI-SYNDICATE/blob/main/modloader/YORIGAMI%20SYNDICATE/cleo/documentation/Documentation.md)** for detailed breakdowns on:
   * Master Heap layout & IPC architecture (`Y_Brain`).
   * Dialogue priority channel arbitration (`MEM_PRIORITY_LOCK`).
   * Complete subsystem interactions, register safety maps, and INI keys.
