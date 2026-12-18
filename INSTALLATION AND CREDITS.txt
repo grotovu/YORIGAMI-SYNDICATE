@@ -75,7 +75,8 @@ GTA San Andreas/
     \-- models/
         \-- effects/
             |-- joon_gold/
-            \-- shion_misfortune/
+            |-- shion_misfortune/
+	    \-- yori_petals/
 
 ==============================================
 [CREDITS & ATTRIBUTIONS]
