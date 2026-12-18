@@ -608,7 +608,7 @@ Tier 0 (Value: 0)  ──>  Channel Clear / Available
   * Calculates resistance rolls based on perk points. If target folds: drops cash pickups, awards respect if rival gang, forces gang members to drop their weapons as physical pickups, and makes target flee. If target resists: target draws weapons and attacks, placing an active bounty on their head.
 * **`Mark.txt` (`Y_Mark`):**
   * Periodically spawns High-Roller Marks in free-roam outdoors (every 45–180s).
-  * Selects an ambient pedestrian, creates a gold radar blip, attaches a bright red flare (`"smoke_flare"`), and stores handle in `MEM_ACTIVE_MARK`.
+  * Selects an ambient pedestrian, creates a gold radar blip with a 3D overhead target arrow (`radar_mode 3`), and stores handle in `MEM_ACTIVE_MARK`.
   * Extorting or eliminating the mark before escape timeout (60s) awards jackpot cash ($2,500 to $10,000) and bonus respect.
 * **`Entourage.txt` (`Y_TROOP`):**
   * Unlocks 7-slot group capacity.
@@ -774,7 +774,7 @@ The following table details the cross-script dependencies for every component in
 | **Money Danmaku** | `Yorigami\Danmaku.txt` | `Y + G` toggle, Bullet impacts | `MEM_DANMAKU_TOGGLE`, `MEM_DANMAKU_CASH_SPENT` | `MEM_ALLOC_DANMAKU`, `MEM_SHION_HANDLE` | Triggers `FX_ShionMoneyDanmaku`, `FX_JoonFlames`, `FX_ShionFlames` |
 | **Pestilence Fever** | `Yorigami\Fever.txt` | `Y + C` active cast | None | `MEM_ALLOC_FEVER`, `MEM_SHION_HANDLE` | Spawns cash pickups, forces ped flee tasks |
 | **Street Shakedown** | `Yorigami\Shakedown.txt`| Aim + `Y` on ped | `MEM_LAST_EXTORTED_PED` | `MEM_ALLOC_SHAKEDOWN`, `MEM_ACTIVE_MARK` | Cooperates with `Mark.txt`, drops cash/weapons |
-| **High-Roller Mark** | `Yorigami\Mark.txt` | Free-roam timer | `MEM_ACTIVE_MARK` | `MEM_ALLOC_SHAKEDOWN`, `MEM_LAST_EXTORTED_PED` | Sets radar blips, communicates with `Shakedown.txt` |
+| **High-Roller Mark** | `Yorigami\Mark.txt` | Free-roam timer | `MEM_ACTIVE_MARK` | `MEM_ALLOC_SHAKEDOWN`, `MEM_LAST_EXTORTED_PED` | Sets radar & 3D overhead markers, communicates with `Shakedown.txt` |
 | **Drip Entourage** | `Yorigami\Entourage.txt`| Aim + `G` (recruit) / `N` (dismiss) | `MEM_INTENTIONAL_DISM`, `MEM_SHION_RECRUITED`, `MEM_SHION_STANCE`, `MEM_PRIORITY_LOCK` | `MEM_ALLOC_DRIPWORSHIP`, `MEM_SHION_HANDLE`, `MEM_SHION_DM` | Manages player group capacity, terminates companion daemons, installs `MEM_SHION_DM`, streams `chatDismiss.c` |
 | **Dismissal Watchdog**| `Shion\Chat\chatDismiss.txt`| Streamed by `Entourage.c` on Shion dismiss | `MEM_SHION_HANDLE`, `MEM_SHION_DEATH_FLAG`, `MEM_INTENTIONAL_DISM`, `MEM_PRIORITY_LOCK`, `MEM_SHION_STANCE` | `MEM_PLAYER_FORM`, `MEM_QUICK_DISM_LATCH`, `MEM_SHION_RECRUITED`, `MEM_SHION_DM` | Runs dismissal dialogue, stalker watchdog, re-recruitment rejection, cleans up actor references |
 | **Midas & Lifestyle** | `Yorigami\Lifestyle.txt`| Cash pickups near player, Taxi fares | None | `MEM_ALLOC_TAXIEXT`, `MEM_ALLOC_DRIPWORSHIP`, `MEM_ALLOC_MIDAS` | Injects Sex Appeal into engine memory, vacuums pickups |

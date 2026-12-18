@@ -44,7 +44,6 @@ end
 1@ = -999
 10@ = 0 // Active Mark Actor Handle (0 = none)
 11@ = 0 // Active Mark Radar Marker Handle
-12@ = 0 // Active Mark Attached Particle Handle
 TIMERA = 0 // Spawn Pacing Timer
 
 // Register GXT Text Labels once at startup to avoid runtime buffer bloat
@@ -141,20 +140,12 @@ then
                 018C: play_sound 1058 at 0.0 0.0 0.0
                 036D: show_text_2numbers_styled GXT 'Y_MEXT' numbers 18@ 9@ time 3000 style 5
 
-                // Clean up Marker & Particle
+                // Clean up Marker
                 if
                     0019: 11@ > 0
                 then
                     0164: disable_marker 11@
                     11@ = 0
-                end
-                if
-                    0019: 12@ > 0
-                then
-                    064E: stop_particle 12@
-                    0650: destroy_particle 12@
-                    064F: remove_references_to_particle 12@
-                    12@ = 0
                 end
 
                 10@ = 0
@@ -351,15 +342,11 @@ end
 000A: 30@ += MEM_ACTIVE_MARK
 0A8C: write_memory 30@ size 4 value 10@ virtual_protect 0
 
-// Radar Blip
+// Radar Blip & 3D Overhead Target Marker
 0187: 11@ = create_marker_above_actor 10@
 0165: set_marker 11@ color_to 4
 0168: set_marker 11@ size 3
-018B: set_marker 11@ radar_mode 2
-
-// Attach Golden Glitter Fountain directly to their head
-0669: 12@ = attach_particle "smoke_flare" to_actor 10@ with_offset 0.0 0.0 1.1 type 1
-064C: make_particle 12@ visible
+018B: set_marker 11@ radar_mode 3
 
 TIMERB = 0
 TIMERA = 0
@@ -466,16 +453,6 @@ if
 then
     0164: disable_marker 11@
     11@ = 0
-end
-
-// Complete Particle Teardown
-if
-    12@ > 0
-then
-    064E: stop_particle 12@
-    0650: destroy_particle 12@
-    064F: remove_references_to_particle 12@
-    12@ = 0
 end
 
 // Release Actor Reference safely if still defined
