@@ -316,10 +316,21 @@ end
 // -------------------------------------------------------------------------
 // NATURAL EVALUATION (Spoken Line Trigger)
 // -------------------------------------------------------------------------
+25@ = 0
+077E: get_active_interior_to 28@
+09E8: 26@ = actor 10@ active_interior
+if and
+    003B: 28@ == 26@
+    0EE4: locate_char_distance_to_char $PLAYER_ACTOR char 10@ radius 25.0
+then
+    25@ = 1
+end
+
 if and
     15@ == 0 // Not in Diner
     12@ == 1 // Needs Food
     13@ == 0 // 10-second delay has elapsed!
+    25@ == 1 // Same interior and within 25m
 then
     0085: 30@ = 31@
     000A: 30@ += MEM_PRIORITY_LOCK
@@ -637,7 +648,9 @@ then
         9@ < 4 // Can prompt and override any chat except Tier 4 Sister Talk!
     then
         00A0: store_actor $PLAYER_ACTOR position_to 16@ 17@ 18@
-        if
+        09E8: 25@ = actor 10@ active_interior
+        if and
+            003B: 28@ == 25@
             0EE4: locate_char_distance_to_char $PLAYER_ACTOR char 10@ radius 6.0
         then
             gosub @Check_Near_Food_Location

@@ -371,6 +371,7 @@ Tier 0 (Value: 0)  ──>  Channel Clear / Available
 * **`ShionFood.txt` (`Sh_Food`):**
   * Calculates elapsed in-game hours: `(Days * 24 + CurrentHour) - MEM_LAST_FED_HOURS`.
   * If elapsed >= 48 hours or Shion HP < 950, sets `MEM_SHION_HUNGRY = 1`.
+  * **Proximity & Interior Gating:** Tracks `MEM_SHION_HUNGRY` continuously in the background, but gates spoken hunger/injury complaints behind a matching active interior check (`077E` == `09E8`) and a 25m proximity check (`0EE4`) so Shion does not complain while waiting outside or across the map in Stay Put. Indoor on-foot food counter prompts likewise require Shion to share the same interior within 6m.
   * Monitors drive-thrus and restaurant counters. When parked near outdoor fast food locations or standing near indoor counters, presents `[TAB]` prompt.
   * **Drive-Thru Law Enforcement Interception:** Evaluates active pursuit heat (`wanted_level > 0`). If the player has any wanted stars, the drive-thru prompt (`Y_FDRV`) is completely suppressed, `[TAB]` key input is ignored, and prompt latches (`0@`) and hold timers (`8@`) are flushed so the prompt re-arms once heat is lost. Pressing `TAB` outside of pursuit claims Tier 4 priority and launches `foodDiner.c`.
 * **`foodDiner.txt` (`Sh_Dine`):**
