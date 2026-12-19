@@ -98,7 +98,9 @@ GTA San Andreas/
 - Lighthoneygirl:
     - Smoking Mod (Reference for playing secondary animations and cigarette mechanics)
 - Artem.1.9.9.6:
-    - Busy Pedestrians: Peds Events Project (Reference for skydiving/parachute scripts)
+    - Busy Pedestrians: Peds Events Project (Reference for skydiving/parachute
+      scripts, plus the slim cigarette model and texture cigar_peds.dff /
+      bm_fagprop used for Jo'on's smoking)
 
 ==============================================
 [DEVELOPMENT & TRANSPARENCY]
