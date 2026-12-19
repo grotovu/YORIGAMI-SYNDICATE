@@ -91,10 +91,10 @@ end
 
 07AF: 12@ = player $PLAYER_CHAR group
 
-// Stationary Turret Mode when ordered to Stay Put on foot (outside $PLAYER_GROUP)
-if and
+// Stationary Turret Mode: On-Foot Stay Put (1) OR In-Car Stay Put (2) outside $PLAYER_GROUP
+if or
     0039: 29@ == 1
-    8449: not actor 11@ in_a_car
+    0039: 29@ == 2
 then
     gosub @Turret_Mode_Handler
     goto @TGT_MRK_LOOP
@@ -1036,6 +1036,19 @@ then
             29@ = 0
         end
     end
+
+    3@ = 0
+    if
+        0449: actor 11@ in_a_car
+    then
+        03C0: 3@ = actor 11@ car
+        if or
+            856E: not car 3@ defined
+            003B: 3@ == 29@
+        then
+            3@ = 0
+        end
+    end
     23@ = 50.0
     24@ = 0
 
@@ -1093,6 +1106,21 @@ then
                             then
                                 if
                                     051C: car 29@ damaged_by_actor 8@
+                                then
+                                    9@ = 1
+                                end
+                            end
+                        end
+
+                        if and
+                            0039: 9@ == 0
+                            0019: 3@ > 0
+                        then
+                            if
+                                056E: car 3@ defined
+                            then
+                                if
+                                    051C: car 3@ damaged_by_actor 8@
                                 then
                                     9@ = 1
                                 end
@@ -1264,6 +1292,49 @@ if
 then
     02AA: set_car 10@ immune_to_nonplayer 0
     03F5: set_car 10@ apply_damage_rules 1
+else
+    0770: set_actor 10@ target_priority 1
+    02A9: set_actor 10@ immune_to_nonplayer 0
+end
+
+// Branch A: Shion is waiting inside a vehicle -> Window Drive-By Turret (0713)
+if
+    0449: actor 11@ in_a_car
+then
+    2@ = 0
+    if
+        803B: not 1@ == 10@
+    then
+        2@ = 1
+    end
+    if
+        0029: TIMERA >= 1200
+    then
+        2@ = 1
+    end
+
+    if
+        0039: 2@ == 1
+    then
+        02E2: set_actor 11@ weapon_accuracy_to 85
+        if
+            0039: 13@ == 1 // Shoot Car
+        then
+            0713: actor 11@ driveby_actor -1 car 10@ point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+        else
+            // Shoot Ped
+            0713: actor 11@ driveby_actor 10@ car -1 point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+        end
+        0085: 1@ = 10@
+        TIMERA = 0
+    end
+    return
+end
+
+// Branch B: Shion is on foot -> Stationary Rotate/Kill Turret (0668 / 05E2)
+if
+    0039: 13@ == 1
+then
     00AA: store_car 10@ position_to 14@ 15@ 16@
     000B: 16@ += 0.4
 
@@ -1289,9 +1360,6 @@ then
         TIMERA = 0
     end
 else
-    0770: set_actor 10@ target_priority 1
-    02A9: set_actor 10@ immune_to_nonplayer 0
-
     // Assign native entity-tracking kill task once per target while keeping stay-put locks active
     if
         803B: not 1@ == 10@
@@ -1315,10 +1383,17 @@ then
     1@ = -1
     10@ = -1
     13@ = 0
-    0687: clear_actor 11@ task
-    0E96: clear_char_primary_tasks 11@
-    0E97: clear_char_secondary_tasks 11@
-    0638: AS_actor 11@ stay_put 1
+    if
+        0449: actor 11@ in_a_car
+    then
+        // Clear only secondary drive-by task so seated passenger lock stays intact
+        0E97: clear_char_secondary_tasks 11@
+    else
+        0687: clear_actor 11@ task
+        0E96: clear_char_primary_tasks 11@
+        0E97: clear_char_secondary_tasks 11@
+        0638: AS_actor 11@ stay_put 1
+    end
 end
 return
 
