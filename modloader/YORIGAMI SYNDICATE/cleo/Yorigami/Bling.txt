@@ -193,11 +193,10 @@ then
     if
         0039: 27@ == 1
     then
-        // Check attack inputs: LMB / Fire or AIM+F / Secondary Attack
+        // Check attack inputs: LMB / Fire or AIM+F / Secondary Attack (exclude 0E8D so TAB / Action does not trigger)
         if or
             00E1: player 0 pressed_key 17 // Primary Attack (LMB / Fire)
             00E1: player 0 pressed_key 15 // Secondary Attack (F / Enter style moves)
-            0E8D: is_any_fire_button_pressed 0
         then
             // Target entity guard: Ensure targeted entity exists and is strictly a ped (type 3)
             // Prevents Bling Dash & Shion ghostly punch from crashing on targetable objects (e.g. chip machines)
