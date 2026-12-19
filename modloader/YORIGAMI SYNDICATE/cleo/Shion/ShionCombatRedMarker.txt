@@ -10,12 +10,13 @@ const
     MEM_SHION_HANDLE = 116
     MEM_SHION_STANCE = 120
     MEM_SHION_STAY_PUT = 396
+    MEM_HITLIST_MASK = 488
 end
 
 0006: 10@ = -1 // 10@ = Best Target Handle (-1 = None)
 0006: 1@ = -1  // 1@ = Last Turret Target Handle (-1 = None)
 13@ = 0        // 13@ = Target Type (1 = Car, 2 = Ped)
-17@ = 0        // 17@ = HadTarget Combat State Flag (0 = Idle, 1 = Engaged)
+0006: 17@ = -1 // 17@ = Active Manual Hitlist Red Marker Handle (-1 = None)
 18@ = 0        // 18@ = Last Tracked Player Driving State (0 = Foot, 1 = Driving)
 TIMERA = 0
 TIMERB = 0
@@ -54,6 +55,7 @@ end
 if
     11@ <= 0
 then
+    gosub @Clear_Hitlist_Marker
     0A93: terminate_this_custom_script
 end
 
@@ -61,12 +63,26 @@ if or
     856D: not actor 11@ defined
     0118: actor 11@ dead
 then
+    gosub @Clear_Hitlist_Marker
     0A93: terminate_this_custom_script
 end
 
 0085: 30@ = 31@
 000A: 30@ += 120 // MEM_SHION_STANCE
 0A8D: 0@ = read_memory 30@ size 4 virtual_protect 0
+
+// If switched to Peaceful Mode, immediately remove any Hitlist red marker while keeping Hitlist settings
+if
+    0039: 0@ == 0
+then
+    if
+        8039: not 17@ == -1
+    then
+        gosub @Clear_Hitlist_Marker
+        10@ = -1
+        13@ = 0
+    end
+end
 
 0085: 30@ = 31@
 000A: 30@ += MEM_SHION_STAY_PUT
@@ -202,6 +218,19 @@ end
 0012: 4@ *= 40
 000A: 4@ += 0xBA86F0 // 4@ = Blip Entry Base Address (0xBA86F0)
 
+// Ignore our own active Hitlist marker slot so Mission/BGA blips always keep Priority 1
+if
+    8039: not 17@ == -1
+then
+    0085: 2@ = 17@
+    0B10: 2@ = 2@ AND 0xFFFF
+    if
+        003B: 3@ == 2@
+    then
+        goto @TGT_MRK_NEXT_BLIP
+    end
+end
+
 // 1. Check m_bInUse at offset +0x25 (Bit 1)
 0085: 5@ = 4@
 000A: 5@ += 0x25
@@ -312,16 +341,126 @@ then
 end
 
 // =========================================================================
+// PRIORITY 2 (FOLLOW MODE): MANUAL HITLIST TARGETS (WHEN HOSTILE)
+// =========================================================================
+9@ = 0 // 0 = External Blip / None, 1 = Manual Hitlist Target
+if and
+    0039: 10@ == -1
+    0039: 0@ == 1
+then
+    0085: 30@ = 31@
+    000A: 30@ += MEM_HITLIST_MASK
+    0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+    if
+        8039: not 2@ == 0
+    then
+        // Wider scan radius when driving (75m vs 55m on foot)
+        if
+            00DF: actor 11@ driving
+        then
+            23@ = 75.0
+        else
+            23@ = 55.0
+        end
+        04C4: store_coords_to 20@ 21@ 22@ from_actor 11@ with_offset 0.0 0.0 0.6
+        24@ = 0
+
+        :Follow_Hitlist_Scan
+        if
+            0AE1: 8@ = random_char_near_point 20@ 21@ 22@ in_radius 75.0 find_next 24@ pass_deads 1
+        then
+            24@ = 1
+            if
+                056D: actor 8@ defined
+            then
+                if and
+                    8118: not actor 8@ dead
+                    87D6: not 8@ == $PLAYER_ACTOR
+                    803B: not 8@ == 11@
+                    86EE: not actor 8@ in_group 12@
+                then
+                    089F: get_actor 8@ pedtype_to 25@
+                    7@ = 0
+                    if and
+                        0029: 25@ >= 4
+                        002B: 22 >= 25@
+                    then
+                        if
+                            08B9: test 2@ bit 25@
+                        then
+                            7@ = 1
+                        end
+                    else
+                        if and
+                            0029: 25@ >= 24
+                            002B: 31 >= 25@
+                        then
+                            if
+                                08B7: test 2@ bit 24
+                            then
+                                7@ = 1
+                            end
+                        end
+                    end
+
+                    if
+                        0039: 7@ == 1
+                    then
+                        0665: get_actor 8@ model_to 27@
+                        // Never target story special actor models (290..299)
+                        if and
+                            0029: 27@ >= 290
+                            002B: 299 >= 27@
+                        then
+                            7@ = 0
+                        end
+
+                        if
+                            0039: 7@ == 1
+                        then
+                            00A0: store_actor 8@ position_to 14@ 15@ 16@
+                            000B: 16@ += 0.3
+                            050A: 26@ = distance_between_XYZ 20@ 21@ 22@ and_XYZ 14@ 15@ 16@
+                            if
+                                0025: 23@ > 26@
+                            then
+                                if
+                                    06BD: no_obstacles_between 20@ 21@ 22@ and 14@ 15@ 16@ solid 1 car 0 actor 0 object 1 particle 0
+                                then
+                                    0087: 23@ = 26@
+                                    0085: 10@ = 8@
+                                    13@ = 2
+                                    9@ = 1
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            goto @Follow_Hitlist_Scan
+        end
+    end
+end
+
+// Sync or clear overhead red marker (17@) based on target source
+if or
+    0039: 10@ == -1
+    0039: 9@ == 0
+then
+    gosub @Clear_Hitlist_Marker
+else
+    gosub @Sync_Hitlist_Marker
+end
+
+// =========================================================================
 // ASSIGN TASKS TO CLOSEST TARGET (SHION EXCLUSIVE)
 // =========================================================================
 if
     10@ == -1
 then
-    17@ = 0
     goto @TGT_MRK_LOOP
 end
 
-17@ = 1 // Set engaged combat flag
 TIMERB = 0
 
 // Strip non-player immunity so Shion can deal real damage
@@ -377,16 +516,34 @@ then
         if
             0@ == 1
         then
+            // Only assign drive-by if target changed or on refresh to prevent aim reset stutter
+            2@ = 0
             if
-                13@ == 1 // Shoot Car
+                803B: not 1@ == 10@
             then
-                0713: actor 11@ driveby_actor -1 car 10@ point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+                2@ = 1
+            end
+            if
+                0029: TIMERB >= 1200
+            then
+                2@ = 1
             end
 
             if
-                13@ == 2 // Shoot Ped
+                0039: 2@ == 1
             then
-                0713: actor 11@ driveby_actor 10@ car -1 point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+                if
+                    13@ == 1 // Shoot Car
+                then
+                    0713: actor 11@ driveby_actor -1 car 10@ point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+                end
+
+                if
+                    13@ == 2 // Shoot Ped
+                then
+                    0713: actor 11@ driveby_actor 10@ car -1 point 0.0 0.0 0.0 radius 100.0 8 0 firing_rate 100
+                end
+                0085: 1@ = 10@
             end
         end
     end
@@ -499,10 +656,10 @@ end
 goto @TGT_MRK_LOOP
 
 :TGT_MRK_RESET
+gosub @Clear_Hitlist_Marker
 10@ = -1
 1@ = -1
 13@ = 0
-17@ = 0
 goto @TGT_MRK_LOOP
 
 // =========================================================================
@@ -571,6 +728,19 @@ end
 // -------------------------------------------------------------------------
 3@ = 0
 :Turret_Scan_Blips
+// Ignore our own Hitlist marker slot so external Mission/BGA blips stay Priority 1
+if
+    8039: not 17@ == -1
+then
+    0085: 2@ = 17@
+    0B10: 2@ = 2@ AND 0xFFFF
+    if
+        003B: 3@ == 2@
+    then
+        goto @Turret_Next_Blip
+    end
+end
+
 0085: 4@ = 3@
 0012: 4@ *= 40
 000A: 4@ += 0xBA86F0
@@ -731,6 +901,36 @@ then
                     end
                 end
 
+                // Manual Hitlist PedTypes (bits 4..22 directly, bit 24 for Mission Peds 24..31)
+                if
+                    0039: 9@ == 0
+                then
+                    0085: 30@ = 31@
+                    000A: 30@ += MEM_HITLIST_MASK
+                    0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
+                    if and
+                        0029: 2@ >= 4
+                        002B: 22 >= 2@
+                    then
+                        if
+                            08B9: test 27@ bit 2@
+                        then
+                            9@ = 1
+                        end
+                    else
+                        if and
+                            0029: 2@ >= 24
+                            002B: 31 >= 2@
+                        then
+                            if
+                                08B7: test 27@ bit 24
+                            then
+                                9@ = 1
+                            end
+                        end
+                    end
+                end
+
                 // Active attackers (exclude peacetime cops and friendly Grove)
                 if and
                     0039: 9@ == 0
@@ -806,13 +1006,62 @@ then
 end
 
 // -------------------------------------------------------------------------
-// EXECUTE STATIONARY ROTATE & SHOOT (0668)
+// EXECUTE STATIONARY ROTATE & SHOOT (0668 / 05E2)
 // -------------------------------------------------------------------------
 if
     0039: 10@ == -1
 then
     gosub @Turret_Clear_Target
     return
+end
+
+// Show overhead red marker if Turret target came from Priority 2 (not an external blip)
+if
+    0039: 13@ == 2
+then
+    2@ = 0
+    for 3@ = 0 to 174
+        0085: 4@ = 3@
+        0012: 4@ *= 40
+        000A: 4@ += 0xBA86F0
+        0085: 5@ = 4@
+        000A: 5@ += 0x25
+        0A8D: 6@ = read_memory 5@ size 1 virtual_protect 0
+        if
+            08B7: test 6@ bit 1
+        then
+            0085: 7@ = 4@
+            000A: 7@ += 0x04
+            0A8D: 8@ = read_memory 7@ size 4 virtual_protect 0
+            if
+                003B: 8@ == 10@
+            then
+                if
+                    8039: not 17@ == -1
+                then
+                    0085: 5@ = 17@
+                    0B10: 5@ = 5@ AND 0xFFFF
+                    if
+                        803B: not 3@ == 5@
+                    then
+                        2@ = 1
+                    end
+                else
+                    2@ = 1
+                end
+            end
+        end
+    end
+
+    if
+        0039: 2@ == 1
+    then
+        gosub @Clear_Hitlist_Marker
+    else
+        gosub @Sync_Hitlist_Marker
+    end
+else
+    gosub @Clear_Hitlist_Marker
 end
 
 // Strip non-player immunity on red-marked mission targets
@@ -865,16 +1114,71 @@ end
 return
 
 :Turret_Clear_Target
+gosub @Clear_Hitlist_Marker
 if
     8039: not 1@ == -1
 then
     1@ = -1
     10@ = -1
     13@ = 0
-    17@ = 0
     0687: clear_actor 11@ task
     0E96: clear_char_primary_tasks 11@
     0E97: clear_char_secondary_tasks 11@
     0638: AS_actor 11@ stay_put 1
+end
+return
+
+// =========================================================================
+// SUBROUTINES: MANUAL HITLIST RED MARKER LIFECYCLE (17@)
+// =========================================================================
+:Sync_Hitlist_Marker
+if
+    8039: not 17@ == -1
+then
+    0085: 2@ = 17@
+    0B10: 2@ = 2@ AND 0xFFFF
+    0085: 4@ = 2@
+    0012: 4@ *= 40
+    000A: 4@ += 0xBA86F0
+    0085: 5@ = 4@
+    000A: 5@ += 0x25
+    0A8D: 6@ = read_memory 5@ size 1 virtual_protect 0
+    if
+        08B7: test 6@ bit 1
+    then
+        0085: 7@ = 4@
+        000A: 7@ += 0x04
+        0A8D: 8@ = read_memory 7@ size 4 virtual_protect 0
+        if
+            003B: 8@ == 10@
+        then
+            return // Marker is already attached to 10@
+        end
+    end
+    0164: disable_marker 17@
+    17@ = -1
+end
+
+if and
+    0019: 10@ > 0
+    056D: actor 10@ defined
+then
+    if
+        8118: not actor 10@ dead
+    then
+        0187: 17@ = create_marker_above_actor 10@
+        0165: set_marker 17@ color_to 0
+        0168: set_marker 17@ size 2
+        07E0: set_marker 17@ type_to 1
+    end
+end
+return
+
+:Clear_Hitlist_Marker
+if
+    8039: not 17@ == -1
+then
+    0164: disable_marker 17@
+    17@ = -1
 end
 return
