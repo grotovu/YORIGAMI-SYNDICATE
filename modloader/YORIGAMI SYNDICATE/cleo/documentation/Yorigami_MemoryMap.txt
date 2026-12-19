@@ -137,5 +137,4 @@ const
     MEM_TAG_SWITCH_REQ = 476
     MEM_MELEE_DM = 480
     MEM_JACK_TARGET_CAR = 484     // Target Vehicle Handle for Hitodama Carjack (0 = None)
-    MEM_HITLIST_MASK = 488        // Persistent Target Hitlist PedType Bitmask (Bits 4..31)
 end

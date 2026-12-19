@@ -10,7 +10,6 @@ const
     MEM_SHION_HANDLE = 116
     MEM_SHION_STANCE = 120
     MEM_SHION_STAY_PUT = 396
-    MEM_HITLIST_MASK = 488
 end
 
 0006: 10@ = -1 // 10@ = Best Target Handle (-1 = None)
@@ -447,9 +446,7 @@ if and
     0039: 10@ == -1
     0039: 0@ == 1
 then
-    0085: 30@ = 31@
-    000A: 30@ += MEM_HITLIST_MASK
-    0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+    gosub @Read_Standalone_Hitlist_Mask
     if
         8039: not 2@ == 0
     then
@@ -1052,9 +1049,8 @@ end
 if
     0039: 10@ == -1
 then
-    0085: 30@ = 31@
-    000A: 30@ += MEM_HITLIST_MASK
-    0A8D: 28@ = read_memory 30@ size 4 virtual_protect 0
+    gosub @Read_Standalone_Hitlist_Mask
+    0085: 28@ = 2@
     if
         8039: not 28@ == 0
     then
@@ -1264,6 +1260,7 @@ then
         07E0: set_marker 17@ type_to 1
     end
 end
+gosub @Write_Hitlist_Marker_Slot
 return
 
 :Clear_Hitlist_Marker
@@ -1272,5 +1269,48 @@ if
 then
     0164: disable_marker 17@
     17@ = -1
+end
+gosub @Write_Hitlist_Marker_Slot
+return
+
+// Helper: Reads HitlistMask from standalone 'HitList' into 2@ (0 if not installed)
+:Read_Standalone_Hitlist_Mask
+2@ = 0
+0AAA: 30@ = get_script_struct_named 'HitList'
+if
+    8039: not 30@ == 0
+then
+    000A: 30@ += 0x3C
+    0A8D: 30@ = read_memory 30@ size 4 virtual_protect 0
+    if
+        8039: not 30@ == 0
+    then
+        0A8D: 2@ = read_memory 30@ size 4 virtual_protect 0
+    end
+end
+return
+
+// Helper: Publishes Shion's overhead marker slot (17@ & 0xFFFF, or -1) to 'HitList' +4
+:Write_Hitlist_Marker_Slot
+0AAA: 30@ = get_script_struct_named 'HitList'
+if
+    8039: not 30@ == 0
+then
+    000A: 30@ += 0x3C
+    0A8D: 30@ = read_memory 30@ size 4 virtual_protect 0
+    if
+        8039: not 30@ == 0
+    then
+        000A: 30@ += 4
+        if
+            8039: not 17@ == -1
+        then
+            0085: 2@ = 17@
+            0B10: 2@ = 2@ AND 0xFFFF
+            0A8C: write_memory 30@ size 4 value 2@ virtual_protect 0
+        else
+            0A8C: write_memory 30@ size 4 value -1 virtual_protect 0
+        end
+    end
 end
 return
