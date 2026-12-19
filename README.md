@@ -62,9 +62,8 @@ You will need a standard downgraded, mod-ready GTA SA setup:
   * **Hold `Y` + `L`** — Instant tag-team character swap between Jo'on and Shion
   * **Hold `Y` + `P`** — **Perfect Possession Place Swap:** Instantly swap physical places with Shion within the same interior/world. Disperses a gust of cherry blossom petals, places Shion into Stay Put at your old spot, or swaps between seats across passenger-capable vehicles (warping Jo'on behind the steering wheel and Shion into an open passenger seat)
   * **Hold `Y` + `H`** — Toggle Shion between physical ped and floating Hitodama (ghost) form
-  * **Hold `Y` + `B`** — Toggle Shion stance (Peaceful / Hostile; Hostile holds fire unprovoked by default and only shoots mission/BGA red markers, active attackers, or Hitlist targets)
-  * **Hold `Y` + `K`** — Open Shion's **Target Hitlist** menu (works on foot or while driving; toggle which factions/ped types Hostile Shion marks and attacks)
-  * **`H`** — Stay put / hold ground on foot (persists across long distances without despawning; acts as a stationary turret in Hostile stance) or stay inside vehicle when dismounting
+  * **Hold `Y` + `B`** — Toggle Shion stance (Peaceful / Hostile)
+  * **`H`** — Stay put / hold ground on foot (or stay inside vehicle when dismounting; persists across long distances without despawning)
   * **`G`** — Recall Shion (single-tap to break combat lock, double-tap to warp on foot, or recall across interiors; warp into vehicle from foot or transfer from another parked car, and cycle passenger seats while driving)
   * **Hold `Y` + `M`** — Open the Prestige perk menu  
     *(Press **`SPACE`** while hovering over any perk for an in-depth gameplay guide & controls)*
@@ -152,7 +151,7 @@ A massive pool of contextual dialogue reactive to what you do:
 
 ### 5. Persistent Tracker (`ShionMemories.ini`)
 The mod saves lifetime stats per save slot in the `savedata/` folder:
-* Tracks time spent broke, favorite radio stations, odometer per vehicle model, casino losses, cars wrecked, total cash spent feeding Shion, and your saved **Target Hitlist** selections.
+* Tracks time spent broke, favorite radio stations, odometer per vehicle model, casino losses, cars wrecked, and total cash spent feeding Shion.
 
 ---
 
