@@ -1,0 +1,85 @@
+{$CLEO .s}
+
+03A4: script_name 'BGA_BLP'
+00D6: if 
+8039:   not 2@ == -1
+004D: jump_if_false @BGA_BLP_276
+0187: 4@ = create_marker_above_actor 2@
+0165: set_marker 4@ color_to 0
+
+:BGA_BLP_44
+07F6: get_group 3@ number_of_leaders_to 5@ number_of_members_to 6@
+if
+    0039: 6@ == 0
+then
+    // Keep red blip alive with an empty group if owner (1@) is Stay-Put Shion (model 299)
+    if and
+        8039: not 1@ == -1
+        056D: actor 1@ defined
+    then
+        if
+            8118: not actor 1@ dead
+        then
+            0665: get_actor 1@ model_to 8@
+            if
+                0039: 8@ == 299
+            then
+                goto @BGA_BLP_80
+            end
+        end
+    end
+    goto @BGA_BLP_271
+end
+
+:BGA_BLP_80
+00D6: if 
+0039:   2@ == -1
+004D: jump_if_false @BGA_BLP_105
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_105
+00D6: if 
+856D:   not actor 2@ defined
+004D: jump_if_false @BGA_BLP_128
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_128
+00D6: if 
+0118:   actor 2@ dead
+004D: jump_if_false @BGA_BLP_151
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_151
+00D6: if 
+0039:   1@ == -1
+004D: jump_if_false @BGA_BLP_176
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_176
+00D6: if 
+856D:   not actor 1@ defined
+004D: jump_if_false @BGA_BLP_199
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_199
+00D6: if 
+0118:   actor 1@ dead
+004D: jump_if_false @BGA_BLP_222
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_222
+0A8D: 7@ = read_memory 0@ size 4 virtual_protect 0
+00D6: if 
+803B:   not 7@ == 2@  // (int)
+004D: jump_if_false @BGA_BLP_260
+0002: jump @BGA_BLP_271
+
+:BGA_BLP_260
+0001: wait 100 ms
+0002: jump @BGA_BLP_44
+
+:BGA_BLP_271
+0164: disable_marker 4@
+
+:BGA_BLP_276
+0A93: terminate_this_custom_script

@@ -1,0 +1,933 @@
+{$CLEO .s}
+{$USE ini}
+
+03A4: script_name 'BGA_AAT'
+0006: 27@ = 0
+0050: gosub @BGA_AAT_2601
+0050: gosub @BGA_AAT_704
+0006: 6@ = 0
+01F5: 7@ = get_player_actor 6@
+07AF: 8@ = player 6@ group
+
+:BGA_AAT_55
+0001: wait 50 ms
+00D6: if 
+8256:   not player 6@ defined
+004D: jump_if_false @BGA_AAT_146
+00D6: if 
+0039:   10@ == 0
+004D: jump_if_false @BGA_AAT_132
+0006: 10@ = 1
+00D6: if 
+0039:   9@ == 1
+004D: jump_if_false @BGA_AAT_125
+0050: gosub @BGA_AAT_644
+
+:BGA_AAT_125
+0050: gosub @BGA_AAT_704
+
+:BGA_AAT_132
+0002: jump @BGA_AAT_55
+0002: jump @BGA_AAT_153
+
+:BGA_AAT_146
+0006: 10@ = 0
+
+:BGA_AAT_153
+00D6: if or
+00E1:   player 6@ pressed_key 8
+00E1:   player 6@ pressed_key 9
+004D: jump_if_false @BGA_AAT_192
+0006: 21@ = 1
+0002: jump @BGA_AAT_249
+
+:BGA_AAT_192
+00D6: if 
+0039:   21@ == 1
+004D: jump_if_false @BGA_AAT_249
+0006: 21@ = 0
+00D6: if and
+0039:   9@ == 1
+80E1:   not player 6@ pressed_key 4
+004D: jump_if_false @BGA_AAT_249
+0050: gosub @BGA_AAT_644
+
+:BGA_AAT_249
+00D6: if and
+00E1:   player 6@ pressed_key 6
+00E1:   player 6@ pressed_key 4
+004D: jump_if_false @BGA_AAT_313
+00D6: if 
+0039:   22@ == 0
+004D: jump_if_false @BGA_AAT_306
+0006: 22@ = 1
+0050: gosub @BGA_AAT_811
+
+:BGA_AAT_306
+0002: jump @BGA_AAT_320
+
+:BGA_AAT_313
+0006: 22@ = 0
+
+:BGA_AAT_320
+00D6: if 
+0A03:   unknown_gang_war_in_progress
+004D: jump_if_false @BGA_AAT_499
+0A8D: 14@ = read_memory 9874308 size 4 virtual_protect 0
+00D6: if 
+803B:   not 14@ == 13@  // (int)
+004D: jump_if_false @BGA_AAT_406
+0085: 13@ = 14@  // (int)
+0006: 15@ = 0
+00D6: if 
+0039:   9@ == 1
+004D: jump_if_false @BGA_AAT_406
+0050: gosub @BGA_AAT_644
+
+:BGA_AAT_406
+00D6: if 
+0039:   15@ == 0
+004D: jump_if_false @BGA_AAT_492
+0006: 15@ = 1
+0085: 12@ = 14@  // (int)
+000A: 12@ += 7
+0085: 11@ = 12@  // (int)
+00D6: if and
+0AB1: cleo_call @BGA_AAT_1793 1 8@ 
+0039:   9@ == 0
+004D: jump_if_false @BGA_AAT_492
+0050: gosub @BGA_AAT_621
+
+:BGA_AAT_492
+0002: jump @BGA_AAT_563
+
+:BGA_AAT_499
+00D6: if 
+0039:   15@ == 1
+004D: jump_if_false @BGA_AAT_563
+0006: 15@ = 0
+0006: 12@ = -1
+0006: 13@ = -1
+00D6: if 
+0039:   9@ == 1
+004D: jump_if_false @BGA_AAT_563
+0050: gosub @BGA_AAT_644
+
+:BGA_AAT_563
+00D6: if 
+0039:   9@ == 1
+004D: jump_if_false @BGA_AAT_614
+00D6: if 
+001D:   TIMERA > 2@  // (int)
+004D: jump_if_false @BGA_AAT_614
+0006: TIMERA = 0
+0050: gosub @BGA_AAT_1149
+
+:BGA_AAT_614
+0002: jump @BGA_AAT_55
+
+:BGA_AAT_621
+0006: 9@ = 1
+0006: TIMERA = 0
+0006: TIMERB = 0
+0051: return
+
+:BGA_AAT_644
+0006: 9@ = 0
+0006: 11@ = 0
+0006: 16@ = -1
+0006: TIMERA = 0
+0006: TIMERB = 0
+0050: gosub @BGA_AAT_4470
+if
+    0256: player 6@ defined
+then
+    if
+        80DF: not actor 7@ driving // Do not disrupt boarding/passengers when CJ is in a vehicle
+    then
+        0AB1: cleo_call @BGA_AAT_1600 2 7@ 8@
+    end
+end
+0051: return
+
+:BGA_AAT_704
+0006: 9@ = 0
+0006: 15@ = 0
+0006: 11@ = 0
+0006: 12@ = -1
+0006: 13@ = -1
+0006: 16@ = -1
+0006: 17@ = 0
+0006: 18@ = -1
+0006: 19@ = -1
+0006: 20@ = -1
+0006: 21@ = 0
+0006: 22@ = 0
+0006: TIMERA = 0
+0006: TIMERB = 0
+0050: gosub @BGA_AAT_4470
+0051: return
+
+:BGA_AAT_811
+00D6: if 
+8AB1:   not cleo_call @BGA_AAT_1793 1 8@ 
+004D: jump_if_false @BGA_AAT_844
+0050: gosub @BGA_AAT_644
+0051: return
+
+:BGA_AAT_844
+0AD2:   16@ = player 6@ targeted_actor // IF and SET
+00D6: if 
+8039:   not 16@ == -1
+004D: jump_if_false @BGA_AAT_959
+00D6: if and
+86EE:   not actor 16@ in_group 8@
+8AB1:   not cleo_call @BGA_AAT_1711 2 16@ 12@ 
+004D: jump_if_false @BGA_AAT_959
+089F: get_actor 16@ pedtype_to 11@
+00D6: if 
+0039:   9@ == 0
+004D: jump_if_false @BGA_AAT_938
+0050: gosub @BGA_AAT_621
+
+:BGA_AAT_938
+0050: gosub @BGA_AAT_968
+0006: TIMERA = 0
+0006: TIMERB = 0
+
+:BGA_AAT_959
+0006: 16@ = -1
+0051: return
+
+:BGA_AAT_968
+00D6: if 
+0039:   16@ == -1
+004D: jump_if_false @BGA_AAT_988
+0051: return
+
+:BGA_AAT_988
+0006: 17@ = 0
+
+:BGA_AAT_995
+092B: 18@ = group 8@ member 17@
+if and
+    8039: not 18@ == -1
+    056D: actor 18@ defined
+    8118: not actor 18@ dead
+then
+    0085: 19@ = 16@ // (int)
+    0050: gosub @BGA_AAT_4518
+    if
+        0039: 1@ == 1
+    then
+        0050: gosub @BGA_AAT_4440
+        0A92: stream_custom_script "BGA_TargetBlip.s" 23@ 18@ 16@ 8@
+    end
+
+:BGA_AAT_1097
+    0665: get_actor 18@ model_to 29@
+    if
+        8039: not 29@ == 299 // Do not override Shion's own combat/stance logic
+    then
+        29@ = 0 // 0 = Allow BGA on-foot kill, 1 = Yield to TGT_MRK vehicle AI
+        if
+            00DF: actor 7@ driving
+        then
+            03C0: 26@ = actor 7@ car
+            if
+                056E: car 26@ defined
+            then
+                01EA: 27@ = car 26@ max_passengers
+                if
+                    27@ > 0 // Any passenger-capable vehicle: let TGT_MRK manage boarding/driveby
+                then
+                    29@ = 1
+                end
+            end
+        end
+
+        if
+            0039: 29@ == 0
+        then
+            if
+                8449: not actor 18@ in_a_car
+            then
+                05E2: AS_actor 18@ kill_actor 16@
+            end
+        end
+    end
+else
+:BGA_AAT_1112
+    0006: 19@ = -1
+    0050: gosub @BGA_AAT_4518
+end
+
+:BGA_AAT_1126
+000A: 17@ += 1
+0019:   17@ > 6
+004D: jump_if_false @BGA_AAT_995
+
+// Virtual slot 7: Drop Aim+TAB red blip for Stay-Put Shion (outside $PLAYER_GROUP)
+0AB1: cleo_call @BGA_GetStayPutShion 1 8@ 18@
+if
+    8039: not 18@ == -1
+then
+    0006: 17@ = 7
+    0085: 19@ = 16@ // (int)
+    0050: gosub @BGA_AAT_4518
+    if
+        0039: 1@ == 1
+    then
+        0050: gosub @BGA_AAT_4440
+        0A92: stream_custom_script "BGA_TargetBlip.s" 23@ 18@ 16@ 8@
+    end
+else
+    0006: 17@ = 7
+    0006: 19@ = -1
+    0050: gosub @BGA_AAT_4518
+end
+0051: return
+
+:BGA_AAT_1149
+00D6: if 
+8AB1:   not cleo_call @BGA_AAT_1793 1 8@ 
+004D: jump_if_false @BGA_AAT_1182
+0050: gosub @BGA_AAT_644
+0051: return
+
+:BGA_AAT_1182
+00D6: if 
+8019:   not 11@ > 3
+004D: jump_if_false @BGA_AAT_1202
+0051: return
+
+:BGA_AAT_1202
+00D6: if 
+001D:   TIMERB > 3@  // (int)
+004D: jump_if_false @BGA_AAT_1235
+0006: TIMERB = 0
+0050: gosub @BGA_AAT_4470
+
+:BGA_AAT_1235
+0006: 17@ = 0
+
+:BGA_AAT_1242
+092B: 18@ = group 8@ member 17@
+00D6: if 
+8039:   not 18@ == -1
+004D: jump_if_false @BGA_AAT_1285
+0050: gosub @BGA_AAT_1322
+0002: jump @BGA_AAT_1299
+
+:BGA_AAT_1285
+0006: 19@ = -1
+0050: gosub @BGA_AAT_4518
+
+:BGA_AAT_1299
+000A: 17@ += 1
+0019:   17@ > 6
+004D: jump_if_false @BGA_AAT_1242
+
+// Virtual slot 7: Auto-mark matching pedtype near Stay-Put Shion
+0AB1: cleo_call @BGA_GetStayPutShion 1 8@ 18@
+if
+    8039: not 18@ == -1
+then
+    0006: 17@ = 7
+    0050: gosub @BGA_AAT_1322
+else
+    0006: 17@ = 7
+    0006: 19@ = -1
+    0050: gosub @BGA_AAT_4518
+end
+0051: return
+
+:BGA_AAT_1322
+if
+    0039: 18@ == -1
+then
+    0006: 19@ = -1
+    0050: gosub @BGA_AAT_4518
+    0051: return
+end
+
+if or
+    856D: not actor 18@ defined
+    0118: actor 18@ dead
+then
+    0006: 19@ = -1
+    0050: gosub @BGA_AAT_4518
+    0051: return
+end
+
+:BGA_AAT_1356
+0050: gosub @BGA_AAT_4539
+00D6: if 
+0AB1: cleo_call @BGA_AAT_1841 4 19@ 11@ 12@ 8@ 
+004D: jump_if_false @BGA_AAT_1398
+0051: return
+
+:BGA_AAT_1398
+00D6: if 
+0039:   4@ == 1
+004D: jump_if_false @BGA_AAT_1442
+0AB1: cleo_call @BGA_AAT_1946 2 18@ 25@ 28@ 
+0002: jump @BGA_AAT_1450
+
+:BGA_AAT_1442
+0087: 28@ = 5@  // (float)
+
+:BGA_AAT_1450
+0AB1: cleo_call @BGA_AAT_2389 5 18@ 11@ 12@ 28@ 8@ 20@ 
+00D6: if 
+8039:   not 20@ == -1
+004D: jump_if_false @BGA_AAT_1584
+0085: 19@ = 20@  // (int)
+0050: gosub @BGA_AAT_4518
+00D6: if 
+0039:   1@ == 1
+004D: jump_if_false @BGA_AAT_1569
+0050: gosub @BGA_AAT_4440
+0A92: stream_custom_script "BGA_TargetBlip.s" 23@ 18@ 20@ 8@ 
+
+:BGA_AAT_1569
+0665: get_actor 18@ model_to 29@
+if
+    8039: not 29@ == 299 // Let ShionCombatRedMarker handle Shion via the red blip
+then
+    29@ = 0 // 0 = Allow BGA on-foot kill, 1 = Yield to TGT_MRK vehicle AI
+    if
+        00DF: actor 7@ driving
+    then
+        03C0: 26@ = actor 7@ car
+        if
+            056E: car 26@ defined
+        then
+            01EA: 27@ = car 26@ max_passengers
+            if
+                27@ > 0 // Any passenger-capable vehicle: let TGT_MRK manage boarding/driveby
+            then
+                29@ = 1
+            end
+        end
+    end
+
+    if
+        0039: 29@ == 0
+    then
+        if
+            8449: not actor 18@ in_a_car
+        then
+            05E2: AS_actor 18@ kill_actor 20@
+        end
+    end
+end
+0002: jump @BGA_AAT_1598
+
+:BGA_AAT_1584
+0006: 19@ = -1
+0050: gosub @BGA_AAT_4518
+
+:BGA_AAT_1598
+0051: return
+
+:BGA_AAT_1600
+00A0: store_actor 0@ position_to 4@ 5@ 6@
+07B3: set_group 1@ give_command 0
+0006: 2@ = 0
+
+:BGA_AAT_1628
+092B: 3@ = group 1@ member 2@
+if and
+    8039: not 3@ == -1
+    056D: actor 3@ defined
+    8118: not actor 3@ dead
+then
+    if
+        8449: not actor 3@ in_a_car
+    then
+        0665: get_actor 3@ model_to 7@
+        if
+            8039: not 7@ == 299 // Skip Shion
+        then
+            05D3: AS_actor 3@ goto_point 4@ 5@ 6@ mode 7 time -1 ms // versionA
+        end
+    end
+end
+
+:BGA_AAT_1685
+000A: 2@ += 1
+0019:   2@ > 6
+004D: jump_if_false @BGA_AAT_1628
+0AB2: cleo_return 0 
+
+:BGA_AAT_1711
+089F: get_actor 0@ pedtype_to 2@
+00D6: if 
+803B:   not 2@ == 1@  // (int)
+004D: jump_if_false @BGA_AAT_1781
+00D6: if or
+0039:   2@ == 8
+07E8:   acquaintance 1 of_actors_type 8 to_actors_type 2@ set
+07E8:   acquaintance 0 of_actors_type 8 to_actors_type 2@ set
+004D: jump_if_false @BGA_AAT_1781
+0AB2: cleo_return 0 1 
+
+:BGA_AAT_1781
+0AB2: cleo_return 0 0 
+0AB2: cleo_return 0 
+
+:BGA_AAT_1793
+07F6: get_group 0@ number_of_leaders_to 1@ number_of_members_to 2@
+00D6: if
+0019:   2@ > 0
+004D: jump_if_false @BGA_AAT_1793_CheckShion
+0AB2: cleo_return 0 1
+
+:BGA_AAT_1793_CheckShion
+// Treat Stay-Put Shion as an active member so Aim+TAB and auto-retarget stay enabled
+0AB1: cleo_call @BGA_GetStayPutShion 1 0@ 3@
+00D6: if
+8039:   not 3@ == -1
+004D: jump_if_false @BGA_AAT_1829
+0AB2: cleo_return 0 1
+
+:BGA_AAT_1829
+0AB2: cleo_return 0 0
+0AB2: cleo_return 0
+
+:BGA_AAT_1841
+00D6: if and
+8039:   not 0@ == -1
+056D:   actor 0@ defined
+8118:   not actor 0@ dead
+86EE:   not actor 0@ in_group 3@
+004D: jump_if_false @BGA_AAT_1934
+089F: get_actor 0@ pedtype_to 4@
+00D6: if and
+8AB1:   not cleo_call @BGA_AAT_1711 2 0@ 2@ 
+0019:   1@ > 0
+003B:   4@ == 1@  // (int)
+004D: jump_if_false @BGA_AAT_1934
+0AB2: cleo_return 0 1 
+
+:BGA_AAT_1934
+0AB2: cleo_return 0 0 
+0AB2: cleo_return 0 
+
+:BGA_AAT_1946
+0006: 4@ = 0
+0007: 5@ = -1.0
+0470: 2@ = actor 0@ current_weapon
+0782: get_weapon_with_ID 2@ weapon_group_to 2@
+0039:   2@ == 0
+004D: jump_if_false @BGA_AAT_2007
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2007
+0039:   2@ == 1
+004D: jump_if_false @BGA_AAT_2035
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2035
+0039:   2@ == 2
+004D: jump_if_false @BGA_AAT_2063
+0006: 4@ = 1
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2063
+0039:   2@ == 3
+004D: jump_if_false @BGA_AAT_2091
+0006: 4@ = 2
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2091
+0039:   2@ == 4
+004D: jump_if_false @BGA_AAT_2119
+0006: 4@ = 3
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2119
+0039:   2@ == 5
+004D: jump_if_false @BGA_AAT_2147
+0006: 4@ = 4
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2147
+0039:   2@ == 6
+004D: jump_if_false @BGA_AAT_2175
+0006: 4@ = 5
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2175
+0039:   2@ == 7
+004D: jump_if_false @BGA_AAT_2203
+0006: 4@ = 6
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2203
+0039:   2@ == 8
+004D: jump_if_false @BGA_AAT_2231
+0006: 4@ = 7
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2231
+0039:   2@ == 9
+004D: jump_if_false @BGA_AAT_2259
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2259
+0039:   2@ == 10
+004D: jump_if_false @BGA_AAT_2287
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2287
+0039:   2@ == 11
+004D: jump_if_false @BGA_AAT_2315
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2315
+0039:   2@ == 12
+004D: jump_if_false @BGA_AAT_2343
+0006: 4@ = 0
+0002: jump @BGA_AAT_2343
+
+:BGA_AAT_2343
+0A90: 3@ = 4@ * 4 // int
+0A8E: 3@ = 1@ + 3@ // int
+0A8D: 5@ = read_memory 3@ size 4 virtual_protect 0
+0AB2: cleo_return 1 5@ 
+0AB2: cleo_return 0 
+
+:BGA_AAT_2389
+0007: 12@ = 9999.0
+0006: 14@ = -1
+00A0: store_actor 0@ position_to 5@ 6@ 7@
+0AE1:   13@ = random_char_near_point 5@ 6@ 7@ in_radius 3@ find_next 0 pass_deads 1 // IF and SET
+
+:BGA_AAT_2441
+8039:   not 13@ == -1
+004D: jump_if_false @BGA_AAT_2588
+00D6: if 
+0AB1: cleo_call @BGA_AAT_1841 4 13@ 1@ 2@ 4@ 
+004D: jump_if_false @BGA_AAT_2560
+00A0: store_actor 13@ position_to 8@ 9@ 10@
+050A: 11@ = distance_between_XYZ 5@ 6@ 7@ and_XYZ 8@ 9@ 10@
+00D6: if 
+8035:   not 11@ >= 12@  // (float)
+004D: jump_if_false @BGA_AAT_2560
+0087: 12@ = 11@  // (float)
+0085: 14@ = 13@  // (int)
+
+:BGA_AAT_2560
+0AE1:   13@ = random_char_near_point 5@ 6@ 7@ in_radius 3@ find_next 1 pass_deads 1 // IF and SET
+0002: jump @BGA_AAT_2441
+
+:BGA_AAT_2588
+0AB2: cleo_return 1 14@ 
+0AB2: cleo_return 0 
+
+:BGA_AAT_2601
+00D6: if 
+8AF0:   not 0@ = read_int_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Auto Attack" key "ENABLE_AUTO_ATTACK"
+004D: jump_if_false @BGA_AAT_2690
+0006: 0@ = 0
+
+:BGA_AAT_2690
+00D6: if 
+8039:   not 0@ == 1
+004D: jump_if_false @BGA_AAT_2710
+0A93: terminate_this_custom_script
+
+:BGA_AAT_2710
+00D6: if 
+8AF0:   not 1@ = read_int_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Auto Attack" key "USE_TARGET_BLIPS"
+004D: jump_if_false @BGA_AAT_2797
+0006: 1@ = 0
+
+:BGA_AAT_2797
+00D6: if or
+8039:   not 1@ == 1
+8AAB:   not does_file_exist "CLEO\BGA_TargetBlip.s"
+004D: jump_if_false @BGA_AAT_2847
+0006: 1@ = 0
+
+:BGA_AAT_2847
+00D6: if 
+8AF0:   not 2@ = read_int_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Auto Attack" key "AUTO_ATTACK_UPDATE_MS"
+004D: jump_if_false @BGA_AAT_2940
+0006: 2@ = 1000
+
+:BGA_AAT_2940
+00D6: if 
+0019:   2@ > 10000
+004D: jump_if_false @BGA_AAT_2974
+0006: 2@ = 10000
+0002: jump @BGA_AAT_3001
+
+:BGA_AAT_2974
+00D6: if 
+8029:   not 2@ >= 250
+004D: jump_if_false @BGA_AAT_3001
+0006: 2@ = 250
+
+:BGA_AAT_3001
+00D6: if 
+8AF0:   not 3@ = read_int_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Auto Attack" key "AUTO_ATTACK_RETARGET_MS"
+004D: jump_if_false @BGA_AAT_3096
+0006: 3@ = 5000
+
+:BGA_AAT_3096
+00D6: if 
+0019:   3@ > 60000
+004D: jump_if_false @BGA_AAT_3134
+0006: 3@ = 60000
+0002: jump @BGA_AAT_3161
+
+:BGA_AAT_3134
+00D6: if 
+8029:   not 3@ >= 2000
+004D: jump_if_false @BGA_AAT_3161
+0006: 3@ = 2000
+
+:BGA_AAT_3161
+00D6: if 
+8AF2:   not 5@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_DEFAULT"
+004D: jump_if_false @BGA_AAT_3249
+0007: 5@ = -1.0
+
+:BGA_AAT_3249
+00D6: if 
+8031:   not 5@ >= 1.0
+004D: jump_if_false @BGA_AAT_3280
+0007: 5@ = 48.0
+
+:BGA_AAT_3280
+00D6: if 
+8AF0:   not 4@ = read_int_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "ENABLE_SEARCH_PER_WEAPON_SLOT"
+004D: jump_if_false @BGA_AAT_3380
+0006: 4@ = 0
+
+:BGA_AAT_3380
+00D6: if 
+8039:   not 4@ == 1
+004D: jump_if_false @BGA_AAT_3405
+0006: 4@ = 0
+
+:BGA_AAT_3405
+0AC6: 25@ = label @BGA_AAT_4408 pointer
+0006: 27@ = 0
+
+:BGA_AAT_3422
+0039:   27@ == 0
+004D: jump_if_false @BGA_AAT_3534
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_MELEE"
+004D: jump_if_false @BGA_AAT_3527
+0007: 29@ = -1.0
+
+:BGA_AAT_3527
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_3534
+0039:   27@ == 1
+004D: jump_if_false @BGA_AAT_3647
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_PISTOL"
+004D: jump_if_false @BGA_AAT_3640
+0007: 29@ = -1.0
+
+:BGA_AAT_3640
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_3647
+0039:   27@ == 2
+004D: jump_if_false @BGA_AAT_3761
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_SHOTGUN"
+004D: jump_if_false @BGA_AAT_3754
+0007: 29@ = -1.0
+
+:BGA_AAT_3754
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_3761
+0039:   27@ == 3
+004D: jump_if_false @BGA_AAT_3871
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_SMG"
+004D: jump_if_false @BGA_AAT_3864
+0007: 29@ = -1.0
+
+:BGA_AAT_3864
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_3871
+0039:   27@ == 4
+004D: jump_if_false @BGA_AAT_3985
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_ASSAULT"
+004D: jump_if_false @BGA_AAT_3978
+0007: 29@ = -1.0
+
+:BGA_AAT_3978
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_3985
+0039:   27@ == 5
+004D: jump_if_false @BGA_AAT_4098
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_SNIPER"
+004D: jump_if_false @BGA_AAT_4091
+0007: 29@ = -1.0
+
+:BGA_AAT_4091
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_4098
+0039:   27@ == 6
+004D: jump_if_false @BGA_AAT_4210
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_HEAVY"
+004D: jump_if_false @BGA_AAT_4203
+0007: 29@ = -1.0
+
+:BGA_AAT_4203
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_4210
+0039:   27@ == 7
+004D: jump_if_false @BGA_AAT_4323
+00D6: if 
+8AF2:   not 29@ = read_float_from_ini_file "CLEO\BetterGroupAdjustments.ini" section "Find Target" key "RADIUS_SLOT_THROWN"
+004D: jump_if_false @BGA_AAT_4316
+0007: 29@ = -1.0
+
+:BGA_AAT_4316
+0002: jump @BGA_AAT_4323
+
+:BGA_AAT_4323
+00D6: if 
+8031:   not 29@ >= 1.0
+004D: jump_if_false @BGA_AAT_4352
+0087: 29@ = 5@  // (float)
+
+:BGA_AAT_4352
+0A90: 26@ = 27@ * 4 // int
+0A8E: 26@ = 25@ + 26@ // int
+0A8C: write_memory 26@ size 4 value 29@ virtual_protect 0
+000A: 27@ += 1
+0019:   27@ > 7
+004D: jump_if_false @BGA_AAT_3422
+0051: return
+
+:BGA_AAT_4408
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+
+:BGA_AAT_4440
+0AC6: 23@ = label @BGA_AAT_4560 pointer
+0A90: 24@ = 17@ * 4 // int
+005A: 23@ += 24@  // (int)
+0051: return
+
+:BGA_AAT_4470
+0006: 17@ = 0
+
+:BGA_AAT_4477
+0050: gosub @BGA_AAT_4440
+0A8C: write_memory 23@ size 4 value -1 virtual_protect 0
+000A: 17@ += 1
+0019:   17@ > 7
+004D: jump_if_false @BGA_AAT_4477
+0051: return
+
+:BGA_AAT_4518
+0050: gosub @BGA_AAT_4440
+0A8C: write_memory 23@ size 4 value 19@ virtual_protect 0
+0051: return
+
+:BGA_AAT_4539
+0050: gosub @BGA_AAT_4440
+0A8D: 19@ = read_memory 23@ size 4 virtual_protect 0
+0051: return
+
+:BGA_GetStayPutShion
+// 0@ = player group handle
+// Returns live Shion handle if in on-foot Stay Put outside group, else -1
+1@ = -1
+0AAA: 2@ = get_script_struct_named 'Y_Brain'
+if
+    8039: not 2@ == 0
+then
+    000A: 2@ += 0x3C
+    0A8D: 2@ = read_memory 2@ size 4 virtual_protect 0
+    if
+        8039: not 2@ == 0
+    then
+        // Read MEM_SHION_STAY_PUT (offset 396)
+        0085: 3@ = 2@
+        000A: 3@ += 396
+        0A8D: 4@ = read_memory 3@ size 4 virtual_protect 0
+        if
+            0039: 4@ == 1
+        then
+            // Read MEM_SHION_HANDLE (offset 116)
+            0085: 3@ = 2@
+            000A: 3@ += 116
+            0A8D: 5@ = read_memory 3@ size 4 virtual_protect 0
+            if
+                0019: 5@ > 0
+            then
+                if
+                    056D: actor 5@ defined
+                then
+                    if and
+                        8118: not actor 5@ dead
+                        86EE: not actor 5@ in_group 0@
+                    then
+                        0085: 1@ = 5@
+                    end
+                end
+            end
+        end
+    end
+end
+0AB2: cleo_return 1 1@
+
+:BGA_AAT_4560
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
+0000: NOP
