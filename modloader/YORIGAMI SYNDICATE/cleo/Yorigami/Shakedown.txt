@@ -446,7 +446,7 @@ then
 
                                     // Spawn cash burst at victim chest
                                     04C4: store_coords_to 21@ 22@ 23@ from_actor 29@ with_offset 0.0 0.1 0.2
-                                    064B: 25@ = create_particle "explosion_tiny" at 21@ 22@ 23@ type 1
+                                    064B: 25@ = create_particle "joon_gold" at 21@ 22@ 23@ type 1
                                     064C: make_particle 25@ visible
                                     064F: remove_references_to_particle 25@
 
