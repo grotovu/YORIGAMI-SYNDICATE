@@ -55,10 +55,10 @@ end
 
 26@ = 0     // Cut off dialogue flag (0 = Keep playing, 1 = Abort dialogue)
 27@ = -999  // Last Tracked Save Slot Tracker (Reallocated from 30@)
-28@ = 0     // Dialogue Step Progression Flag
+28@ = -1    // CLEO+ Special Cigarette Model Handle (-1 = Pending, 0 = Fallback to 3027)
 29@ = 0     // Shion Dialogue Eligible Flag
 
-// Request 3D Model and Animations on child boot
+// Request 3D Model (dummy task anchor / fallback) and Animations on child boot
 0247: request_model 3027
 04ED: load_animation "GANGS"
 04ED: load_animation "SMOKING"
@@ -112,6 +112,20 @@ then
     27@ = -999 // Force slot check
 end
 
+// Deferred one-time load of standalone slim cigarette model once fade-in completes
+if and
+    28@ == -1
+    816B: not fading
+then
+    28@ = 0
+    if and
+        0AAB: does_file_exist "YoriModels\cigar_peds.dff"
+        0AAB: does_file_exist "YoriModels\cigar_peds.txd"
+    then
+        0F00: load_special_model_dff "YoriModels\cigar_peds" txd "YoriModels\cigar_peds" store_to 28@
+    end
+end
+
 // Detect save slot change from shared memory to reset complaint session
 0085: 30@ = 31@
 000A: 30@ += MEM_SAVE_SLOT
@@ -133,6 +147,12 @@ if
 then
     26@ = 1
     gosub @Cleanup_Smoking_State
+    if
+        28@ > 0
+    then
+        0F01: remove_special_model 28@
+        28@ = 0
+    end
     0A93: terminate_this_custom_script
 end
 
@@ -636,12 +656,19 @@ then
 else
     22@ = 0
 end
-0E2E: create_render_object_to_char_bone $PLAYER_ACTOR model 3027 bone 25 offset 0.025 0.01 -0.000 rotation 90.0 0.0 0.0 store_to 22@
+
+if
+    28@ > 0
+then
+    0F02: create_render_object_to_char_bone_from_special $PLAYER_ACTOR special_model 28@ bone 25 offset 0.0 0.065 0.010 rotation 0.0 0.0 0.0 store_to 22@
+    0E37: set_render_object_scale 22@ 0.75 0.75 0.75
+else
+    0E2E: create_render_object_to_char_bone $PLAYER_ACTOR model 3027 bone 25 offset 0.025 0.01 0.0 rotation 90.0 0.0 0.0 store_to 22@
+end
 
 0@ = 1  // Smoking active flag
 3@ = 0  // Smoke puff latch
 26@ = 0 // Cut off dialogue flag (0 = Keep playing, 1 = Abort dialogue)
-28@ = 0 // Dialogue step
 TIMERA = 0
 
 // Subtitle priority check (Tier 1)
@@ -1073,7 +1100,6 @@ end
 0@ = 0        // Clear Active Flag
 3@ = 0        // Clear Smoke Puff Latch
 26@ = 0       // Clear Cut Off Dialogue Flag
-28@ = 0       // Clear Dialogue Step
 29@ = 0       // Clear Dialogue Active Flag
 return
 
