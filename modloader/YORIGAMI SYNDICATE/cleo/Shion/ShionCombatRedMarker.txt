@@ -823,33 +823,44 @@ then
     03F5: set_car 10@ apply_damage_rules 1
     00AA: store_car 10@ position_to 14@ 15@ 16@
     000B: 16@ += 0.4
+
+    // Issue/refresh 900ms turret volley on car target switch or timer expiry
+    2@ = 0
+    if
+        803B: not 1@ == 10@
+    then
+        2@ = 1
+    end
+    if
+        0029: TIMERA >= 900
+    then
+        2@ = 1
+    end
+
+    if
+        0039: 2@ == 1
+    then
+        02E2: set_actor 11@ weapon_accuracy_to 85
+        0668: AS_actor 11@ rotate_and_shoot_at 14@ 15@ 16@ 900 ms
+        0085: 1@ = 10@
+        TIMERA = 0
+    end
 else
     0770: set_actor 10@ target_priority 1
     02A9: set_actor 10@ immune_to_nonplayer 0
-    00A0: store_actor 10@ position_to 14@ 15@ 16@
-    000B: 16@ += 0.3
-end
 
-// Issue/refresh 900ms turret volley on target switch or timer expiry
-2@ = 0
-if
-    803B: not 1@ == 10@
-then
-    2@ = 1
-end
-if
-    0029: TIMERA >= 900
-then
-    2@ = 1
-end
-
-if
-    0039: 2@ == 1
-then
-    02E2: set_actor 11@ weapon_accuracy_to 85
-    0668: AS_actor 11@ rotate_and_shoot_at 14@ 15@ 16@ 900 ms
-    0085: 1@ = 10@
-    TIMERA = 0
+    // Assign native entity-tracking kill task once per target while keeping stay-put locks active
+    if
+        803B: not 1@ == 10@
+    then
+        0350: set_actor 11@ maintain_position_when_attacked 1
+        0816: set_actor 11@ dont_chase_victim 1
+        0638: AS_actor 11@ stay_put 1
+        02E2: set_actor 11@ weapon_accuracy_to 85
+        05E2: AS_actor 11@ kill_actor 10@
+        0085: 1@ = 10@
+        TIMERA = 0
+    end
 end
 return
 
