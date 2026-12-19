@@ -190,6 +190,10 @@ then
                 7@ = 1 // Flag that we just aborted a fight
             end
 
+            0085: 30@ = 31@
+            000A: 30@ += MEM_SHION_STAY_PUT
+            0A8D: 17@ = read_memory 30@ size 4 virtual_protect 0
+
             // Anti-Surrender & Anti-Fatigue Watchdog: Instantly kill cower or tired tasks
             if or
                 0E42: is_char_doing_task_id 10@ 601 // TASK_COMPLEX_REACT_TO_GUN_AIMED_AT
@@ -213,9 +217,6 @@ then
             end
 
             // MOVEMENT CORRECTION & STUCK WATCHDOG
-            0085: 30@ = 31@
-            000A: 30@ += MEM_SHION_STAY_PUT
-            0A8D: 17@ = read_memory 30@ size 4 virtual_protect 0
             if
                 0039: 17@ == 0 // Only run watchdog if NOT ordered to stay put via [H]!
             then
@@ -896,19 +897,24 @@ end
 0816: set_actor 10@ dont_chase_victim 0
 0770: set_actor 10@ target_priority 1
 
+// Clear lingering Peaceful "Like" flags before restoring Hostile "Hate"
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 6
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 17
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 7
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 9
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 10
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 11
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 12
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 15
+
 0085: 30@ = 31@
 000A: 30@ += MEM_SHION_STAY_PUT
 0A8D: 17@ = read_memory 30@ size 4 virtual_protect 0
+
 if
-    0039: 17@ == 0
+    0039: 17@ == 1
 then
-    // Restore combat brain and group follow when actively following
-    060B: set_actor 10@ decision_maker_to 65543
-    07AF: 27@ = player $PLAYER_CHAR group
-    0631: put_actor 10@ in_group 27@
-    0940: set_group 27@ enters_leaders_vehicle 1
-else
-    // Preserve Zero-Panic DM while in Stay Put so aiming does not make her cower
+    // On-foot Stay Put: keep Zero-Panic DM and player Respect so aiming does not make her cower
     0085: 30@ = 31@
     000A: 30@ += MEM_SHION_DM
     0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
@@ -921,17 +927,44 @@ else
     0350: set_actor 10@ maintain_position_when_attacked 1
     077A: set_actor 10@ acquaintance 0 to_actors_pedtype 0 // Respect Player
     077A: set_actor 10@ acquaintance 1 to_actors_pedtype 0 // Like Player
+    0687: clear_actor 10@ task
+    0E96: clear_char_primary_tasks 10@
+    0E97: clear_char_secondary_tasks 10@
+    0638: AS_actor 10@ stay_put 1
+else
+    // Active Follow (0) or In-Car Hold (2): restore combat brain
+    060B: set_actor 10@ decision_maker_to 65543
+
     if
-        0039: 17@ == 1
+        8449: not actor 10@ in_a_car
     then
-        0638: AS_actor 10@ stay_put 1
+        // On foot: clear tasks BEFORE re-attaching group so TASK_COMPLEX_BE_IN_GROUP stays alive
+        0687: clear_actor 10@ task
+        0E96: clear_char_primary_tasks 10@
+        0E97: clear_char_secondary_tasks 10@
+        if
+            0039: 17@ == 0
+        then
+            07AF: 27@ = player $PLAYER_CHAR group
+            0631: put_actor 10@ in_group 27@
+            0940: set_group 27@ enters_leaders_vehicle 1
+        end
+    else
+        // Inside vehicle: ONLY clear secondary tasks so seated passenger & drive-by tasks stay intact!
+        0E97: clear_char_secondary_tasks 10@
+        if
+            0039: 17@ == 0
+        then
+            07AF: 27@ = player $PLAYER_CHAR group
+            if
+                86EE: not actor 10@ in_group 27@
+            then
+                0631: put_actor 10@ in_group 27@
+                0940: set_group 27@ enters_leaders_vehicle 1
+            end
+        end
     end
 end
-
-// Force AI to re-evaluate threats instantly
-0687: clear_actor 10@ task
-0E96: clear_char_primary_tasks 10@
-0E97: clear_char_secondary_tasks 10@
 
 077A: set_actor 10@ acquaintance 4 to_actors_pedtype 6
 077A: set_actor 10@ acquaintance 3 to_actors_pedtype 6
