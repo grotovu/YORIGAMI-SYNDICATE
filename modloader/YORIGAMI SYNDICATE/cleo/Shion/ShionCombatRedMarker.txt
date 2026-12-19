@@ -71,7 +71,7 @@ end
 000A: 30@ += 120 // MEM_SHION_STANCE
 0A8D: 0@ = read_memory 30@ size 4 virtual_protect 0
 
-// If switched to Peaceful Mode, immediately remove any Hitlist red marker while keeping Hitlist settings
+// If switched to Peaceful Mode, clear Hitlist marker and force immediate re-engage when toggled back Hostile
 if
     0039: 0@ == 0
 then
@@ -79,10 +79,11 @@ then
         8039: not 17@ == -1
     then
         gosub @Clear_Hitlist_Marker
-        10@ = -1
-        1@ = -1
-        13@ = 0
     end
+    10@ = -1
+    1@ = -1
+    13@ = 0
+    TIMERB = 1201
 end
 
 0085: 30@ = 31@
@@ -152,12 +153,12 @@ then
             if
                 TIMERB > 1200
             then
-                TIMERB = 0
                 goto @TGT_MRK_FIND_CLOSEST
             end
             goto @TGT_MRK_LOOP
         else
             10@ = -1
+            1@ = -1
             13@ = 0
         end
     end
@@ -187,12 +188,12 @@ then
             if
                 TIMERB > 1200
             then
-                TIMERB = 0
                 goto @TGT_MRK_FIND_CLOSEST
             end
             goto @TGT_MRK_LOOP
         else
             10@ = -1
+            1@ = -1
             13@ = 0
         end
     end
