@@ -897,15 +897,20 @@ end
 0816: set_actor 10@ dont_chase_victim 0
 0770: set_actor 10@ target_priority 1
 
-// Clear lingering Peaceful "Like" flags before restoring Hostile "Hate"
+// Neutralize all pedtype hostilities so Shion only shoots red markers, attackers, or Hitlist
+077C: clear_actor 10@ acquaintance 4 to_all_pedtypes
+077C: clear_actor 10@ acquaintance 3 to_all_pedtypes
+
+// Clear lingering Peaceful "Like" flags so she responds to defense & Hitlist orders
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 4
+077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 5
 077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 6
 077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 17
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 7
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 9
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 10
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 11
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 12
-077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 15
+for 27@ = 7 to 16
+    077B: clear_actor 10@ acquaintance 1 to_actors_pedtype 27@
+end
+077A: set_actor 10@ acquaintance 0 to_actors_pedtype 0 // Respect Player
+077A: set_actor 10@ acquaintance 1 to_actors_pedtype 0 // Like Player
 
 0085: 30@ = 31@
 000A: 30@ += MEM_SHION_STAY_PUT
@@ -966,16 +971,6 @@ else
     end
 end
 
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 6
-077A: set_actor 10@ acquaintance 3 to_actors_pedtype 6
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 17
-077A: set_actor 10@ acquaintance 3 to_actors_pedtype 17
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 7
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 9
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 10
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 11
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 12
-077A: set_actor 10@ acquaintance 4 to_actors_pedtype 15
 return
 
 
