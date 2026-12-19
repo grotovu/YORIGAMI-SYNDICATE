@@ -679,16 +679,31 @@ then
             29@ = 1
         end
 
-        // Solid Ped Form (> 0) must be alive and within 15 meters
+        // Solid Ped Form (> 0) must be alive, in same interior, and within 6 meters
         if
             10@ > 0
         then
-            if and
+            if
                 056D: actor 10@ defined
-                8118: not actor 10@ dead
-                0EE4: locate_char_distance_to_char $PLAYER_ACTOR char 10@ radius 15.0
             then
-                29@ = 1
+                if
+                    8118: not actor 10@ dead
+                then
+                    077E: get_active_interior_to 11@
+                    09E8: 13@ = actor 10@ active_interior
+                    if
+                        003B: 11@ == 13@
+                    then
+                        00A0: store_actor $PLAYER_ACTOR position_to 14@ 20@ 23@
+                        00A0: store_actor 10@ position_to 24@ 25@ 30@
+                        050A: 14@ = distance_between_XYZ 14@ 20@ 23@ and_XYZ 24@ 25@ 30@
+                        if
+                            0033: 6.0 >= 14@
+                        then
+                            29@ = 1
+                        end
+                    end
+                end
             end
         end
     end
