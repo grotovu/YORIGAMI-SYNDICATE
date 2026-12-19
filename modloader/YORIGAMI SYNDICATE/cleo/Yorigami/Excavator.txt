@@ -4,7 +4,7 @@
 {$USE memory}
 
 0000: NOP
-03A4: script_name 'Y_CRASH'
+03A4: script_name 'Y_EXCAV'
 
 0001: wait 1000 ms
 
@@ -48,24 +48,24 @@ end
 0007: 10@ = 3.0
 0007: 11@ = -180.0
 
-:CashCrash_StartupWait
+:Excavator_StartupWait
 0001: wait 250 ms
 if
     8256: not player $PLAYER_CHAR defined
 then
-    0002: jump @CashCrash_StartupWait
+    0002: jump @Excavator_StartupWait
 end
 
 // =========================================================================
 // MAIN MONITORING LOOP
 // =========================================================================
-:CashCrash_Loop
+:Excavator_Loop
 0001: wait 10 ms
 
 if
     8256: not player $PLAYER_CHAR defined
 then
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 01F5: $PLAYER_ACTOR = get_player_actor $PLAYER_CHAR
@@ -77,7 +77,7 @@ end
 if
     803B: not 28@ == 12@
 then
-    0050: gosub @CashCrash_ReloadSettings
+    0050: gosub @Excavator_ReloadSettings
 end
 
 // If a dive previously aborted into Flight Mode, restore proofs once player lands safely
@@ -226,7 +226,7 @@ else
 								0039: 7@ == 1
 							then
 								3@ = 1
-								0AF2: 17@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "ShionJumpVelocity"
+								0AF2: 17@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "ShionJumpVelocity"
 								if
 									0033: 0.0 >= 17@
 								then
@@ -337,10 +337,10 @@ then
     then
         0001: wait 150 ms
     end
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
-// Compute effective Cash Crash rank = min(Bling, Smasher)
+// Compute effective Excavator rank = min(Bling, Smasher)
 0085: 2@ = 21@
 if
     001D: 21@ > 22@
@@ -356,7 +356,7 @@ if or
     00E1: player 0 pressed_key 4
 then
     29@ = 1
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Read current LMB / attack input state (pure LMB / Fire, never Action/TAB)
@@ -374,7 +374,7 @@ then
     29@ = 0
 end
 
-// Environmental & state gates (also block Cash Crash trigger while hanging from a ledge)
+// Environmental & state gates (also block Excavator trigger while hanging from a ledge)
 if or
     0A29: player $PLAYER_CHAR climbing
     0E42: is_char_doing_task_id $PLAYER_ACTOR 254
@@ -388,7 +388,7 @@ then
     then
         29@ = 1
     end
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 if or
@@ -405,7 +405,7 @@ then
     then
         29@ = 1
     end
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Must be airborne
@@ -433,7 +433,7 @@ then
     if
         0039: 0@ == 2
     then
-        // Shion: Can Cash Crash as soon as she passes the jump apex and descends above MinFallHeight
+        // Shion: Can Excavator as soon as she passes the jump apex and descends above MinFallHeight
         if and
             0035: 17@ >= 10@
             0033: -2.0 >= 20@
@@ -466,11 +466,11 @@ then
     then
         29@ = 1
     end
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Verify Smasher unlock threshold from INI now that we are descending
-0AF0: 28@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "RequiredSmasherPoints"
+0AF0: 28@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredSmasherPoints"
 if
     002B: 0 >= 28@
 then
@@ -479,14 +479,14 @@ end
 if
     001D: 28@ > 2@
 then
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Parachute handling on entering freefall (reads live INI so Mod Preferences applies instantly)
 if
     0491: actor $PLAYER_ACTOR has_weapon 46
 then
-    0AF0: 28@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "StripParachute"
+    0AF0: 28@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "StripParachute"
     if
         0039: 28@ == 1
     then
@@ -496,7 +496,7 @@ then
         0992: set_player $PLAYER_CHAR weapons_scrollable 1
     else
         // StripParachute = 0: If too close to ground (< 8.0m), opening chute crashes native plchute.sc
-        // Strip chute and let Cash Crash execute cleanly instead!
+        // Strip chute and let Excavator execute cleanly instead!
         if and
             0021: 17@ > 0.0
             8021: not 17@ > 8.0
@@ -505,12 +505,12 @@ then
             01B9: set_actor $PLAYER_ACTOR armed_weapon_to 0
             0992: set_player $PLAYER_CHAR weapons_scrollable 1
         else
-            0002: jump @CashCrash_Loop
+            0002: jump @Excavator_Loop
         end
     end
 end
 
-// Trigger Cash Crash on fresh LMB / attack press
+// Trigger Excavator on fresh LMB / attack press
 if and
     0039: 23@ == 1
     0039: 29@ == 0
@@ -525,7 +525,7 @@ then
     end
 end
 
-0002: jump @CashCrash_Loop
+0002: jump @Excavator_Loop
 
 
 // =========================================================================
@@ -550,7 +550,7 @@ then
         0D10: set_actor $PLAYER_ACTOR alpha 255
         0992: set_player $PLAYER_CHAR weapons_scrollable 1
     end
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Abort ascent & restore visibility immediately on ledge hang / climb or Flight Mode
@@ -566,7 +566,7 @@ then
     9@ = 0
     0D10: set_actor $PLAYER_ACTOR alpha 255
     0992: set_player $PLAYER_CHAR weapons_scrollable 1
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 if or
@@ -578,7 +578,7 @@ then
     0ABA: terminate_all_custom_scripts_with_this_name 'Y_SHJFX'
     9@ = 0
     0D10: set_actor $PLAYER_ACTOR alpha 255
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Safety timeout failsafe
@@ -588,7 +588,7 @@ then
     0ABA: terminate_all_custom_scripts_with_this_name 'Y_SHJFX'
     9@ = 0
     0D10: set_actor $PLAYER_ACTOR alpha 255
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Keep airborne CP 1 active throughout ascent
@@ -620,10 +620,10 @@ end
 if
     0033: 0.0 >= 17@
 then
-    // Reached jump apex: FX_ShionJumpHito keeps running until landing or Cash Crash
+    // Reached jump apex: FX_ShionJumpHito keeps running until landing or Excavator
     0992: set_player $PLAYER_CHAR weapons_scrollable 1
     083C: set_actor $PLAYER_ACTOR velocity_in_direction_XYZ 18@ 19@ -2.5
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 // Compute position step
@@ -660,14 +660,14 @@ then
 else
     0992: set_player $PLAYER_CHAR weapons_scrollable 1
     083C: set_actor $PLAYER_ACTOR velocity_in_direction_XYZ 18@ 19@ -2.5
-    0002: jump @CashCrash_Loop
+    0002: jump @Excavator_Loop
 end
 
 0002: jump @Shion_Ascent_Loop
 
 
 // =========================================================================
-// AERIAL TAG-SWAP HANDOFF (Shion -> Jo'on mid-air before Cash Crash)
+// AERIAL TAG-SWAP HANDOFF (Shion -> Jo'on mid-air before Excavator)
 // =========================================================================
 :Request_Aerial_Tag_Dive
 0ABA: terminate_all_custom_scripts_with_this_name 'Y_SHJFX'
@@ -974,7 +974,7 @@ end
 064F: remove_references_to_particle 28@
 
 0D10: set_actor $PLAYER_ACTOR alpha 255
-0050: gosub @CashCrash_LoadImpactSettings
+0050: gosub @Excavator_LoadImpactSettings
 
 // Scaled radial shockwave against nearby peds (Damage: 21@, Radius: 24@)
 22@ = 0
@@ -1113,7 +1113,7 @@ end
 9@ = 0
 13@ = 0
 0001: wait 400 ms
-0002: jump @CashCrash_Loop
+0002: jump @Excavator_Loop
 
 :Dive_Flight_Abort
 if
@@ -1132,30 +1132,30 @@ end
 5@ = 0
 9@ = 0
 0001: wait 250 ms
-0002: jump @CashCrash_Loop
+0002: jump @Excavator_Loop
 
 
 // =========================================================================
 // SUBROUTINE: RELOAD CORE LOOP SETTINGS FROM YorigamiPerks.ini
 // =========================================================================
-:CashCrash_ReloadSettings
+:Excavator_ReloadSettings
 0085: 12@ = 28@
 
-0AF0: 1@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "RequiredBlingPoints"
+0AF0: 1@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredBlingPoints"
 if
     002B: 0 >= 1@
 then
     1@ = 10
 end
 
-0AF2: 10@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "MinFallHeight"
+0AF2: 10@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "MinFallHeight"
 if
     0033: 0.0 >= 10@
 then
     0007: 10@ = 3.0
 end
 
-0AF2: 11@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "DiveSpeed"
+0AF2: 11@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "DiveSpeed"
 if
     0031: 11@ >= -5.0
 then
@@ -1169,16 +1169,16 @@ end
 // SUBROUTINE: LOAD IMPACT SCALING (Zero register sharing with 3@..9@)
 // Output: 24@ = Final Radius (float), 21@ = Ped Damage (int), 27@ = Car Damage (int)
 // =========================================================================
-:CashCrash_LoadImpactSettings
+:Excavator_LoadImpactSettings
 // 1. Compute Blast Radius (24@)
-0AF2: 24@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "BaseRadius"
+0AF2: 24@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "BaseRadius"
 if
     0033: 0.0 >= 24@
 then
     0007: 24@ = 2.0
 end
 
-0AF2: 25@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "RadiusPerPoint"
+0AF2: 25@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RadiusPerPoint"
 if
     0023: 0.0 > 25@
 then
@@ -1189,7 +1189,7 @@ end
 006B: 26@ *= 25@
 005B: 24@ += 26@
 
-0AF2: 25@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "MaxRadiusCap"
+0AF2: 25@ = read_float_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "MaxRadiusCap"
 if
     0021: 25@ > 0.0
 then
@@ -1201,14 +1201,14 @@ then
 end
 
 // 2. Compute Ped Damage (21@)
-0AF0: 21@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "BaseDamage"
+0AF0: 21@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "BaseDamage"
 if
     002B: 0 >= 21@
 then
     21@ = 50
 end
 
-0AF0: 26@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "DamagePerPoint"
+0AF0: 26@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "DamagePerPoint"
 if
     001B: 0 > 26@
 then
@@ -1218,7 +1218,7 @@ end
 006A: 26@ *= 2@
 005A: 21@ += 26@
 
-0AF0: 25@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "MaxDamageCap"
+0AF0: 25@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "MaxDamageCap"
 if
     0019: 25@ > 0
 then
@@ -1230,7 +1230,7 @@ then
 end
 
 // 3. Compute Vehicle Damage (27@ = PedDamage * Multiplier)
-0AF0: 27@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "CashCrash" key "VehicleDamageMultiplier"
+0AF0: 27@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "VehicleDamageMultiplier"
 if
     002B: 0 >= 27@
 then

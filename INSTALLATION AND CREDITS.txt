@@ -4,7 +4,8 @@ By EagleRaviOrange (grotobuvic on Reddit)
 "Even though it's just the two of them..."
 ==============================================================================
 
-GitHub: https://github.com/grotovu/YORIGAMI-SYNDICATE
+GitHub:  https://github.com/grotovu/YORIGAMI-SYNDICATE
+Devlogs: https://eagleraviorange.bearblog.dev/yorigami-syndicate-devlogs/
 
 ==============================================
 [REQUIREMENTS & PREREQUISITES]
@@ -16,8 +17,9 @@ Ensure your GTA San Andreas installation is downgraded and mod-ready with:
 4. EffectLoader.asi (Must be in your root GTA SA folder for custom particles)
 5. A Limit Adjuster (fastman92limitAdjuster or Open Limit Adjuster)
 6. Animation Fix: New Car Anim + LCS/VCS Sprinting
-   - Required so anime skin meshes sit inside vehicles properly without 
+   - Required so anime skin meshes sit inside vehicles properly without
      clipping or stretching, plus adds Stories-style sprinting animations.
+   - Link: https://libertycity.net/files/gta-san-andreas/222557-animation-fix-new-car-anim-lcs-vcs-sprinting.html
 7. Essentials Pack / SilentPatch (Recommended standard setup)
 
 ==============================================
@@ -25,36 +27,37 @@ Ensure your GTA San Andreas installation is downgraded and mod-ready with:
 ==============================================
 
 > IF YOU ARE UPDATING FROM AN EARLIER VERSION:
-1. Drag the "modloader" (and "models" if effects were updated) folder into 
+1. Drag the "modloader" (and "models" if effects were updated) folder into
    your root GTA San Andreas directory.
 2. Choose "Replace files in the destination" when prompted.
-3. Check the "_UPDATED INIs" folder: copy the new keys or updated configuration 
-   files into your existing .ini files inside "modloader/YORIGAMI SYNDICATE/cleo/" 
+3. Check the "_UPDATED INIs" folder: copy the new keys or updated configuration
+   files into your existing .ini files inside "modloader/YORIGAMI SYNDICATE/cleo/"
    so you don't miss out on new settings.
-4. Check the "_Optional Tweaks" folder for extra scripts or compatibility patches.
-5. Done! Your active saves, perk points, and memory ledgers in "cleo/savedata/" 
+4. Check the "_Optional Tweaks" and "__Compatibility Patches" folders for
+   optional scripts or mod patches (such as the Better Group Adjustments patch).
+5. Done! Your active saves, perk points, and memory ledgers in "cleo/savedata/"
    will remain 100% intact.
 
 ----------------------------------------------
 
 > IF YOU ARE INSTALLING FOR THE FIRST TIME:
 1. Open the folder: "_FIRST TIME INSTALL (New Players)"
-   - Drag the "modloader" folder inside it into your root GTA San Andreas 
-     directory. (This sets up the required initial configs, default settings, 
+   - Drag the "modloader" folder inside it into your root GTA San Andreas
+     directory. (This sets up the required initial configs, default settings,
      and base mod structure).
-2. Next, drag the main "modloader" folder from the zip into your root 
+2. Next, drag the main "modloader" folder from the zip into your root
    GTA San Andreas directory.
-3. IMPORTANT: Drag the "models" folder (containing models/effects/joon_gold 
-   and models/effects/shion_misfortune) directly into your root GTA San Andreas 
-   directory.
-   *Note: EffectLoader does NOT read from Modloader, so custom particle 
+3. IMPORTANT: Drag the "models" folder (containing models/effects/joon_gold,
+   models/effects/shion_misfortune, and models/effects/yori_petals) directly
+   into your root GTA San Andreas directory.
+   *Note: EffectLoader does NOT read from Modloader, so custom particle
    textures must go straight into your base game's models/effects folder.*
-4. Put "EffectLoader.asi" directly into your GTA San Andreas root directory 
+4. Put "EffectLoader.asi" directly into your GTA San Andreas root directory
    if you do not have it already.
 5. RECOMMENDED (SkinArmor):
-   Open the "_Optional Tweaks" folder and drop the "SkinArmor" folder into 
-   your "modloader". This prevents player models from warping into stretched 
-   monstrosities during missions and activities that force clothing changes 
+   Open the "_Optional Tweaks" folder and drop the "SkinArmor" folder into
+   your "modloader". This prevents player models from warping into stretched
+   monstrosities during missions and activities that force clothing changes
    (e.g., Burglary, 555 We Tip, Key to Her Heart).
 6. Done!
 
@@ -75,21 +78,22 @@ GTA San Andreas/
     \-- models/
         \-- effects/
             |-- joon_gold/
-            \-- shion_misfortune/
+            |-- shion_misfortune/
+            \-- yori_petals/
 
 ==============================================
 [CREDITS & ATTRIBUTIONS]
 ==============================================
 - ZUN / Team Shanghai Alice & Twilight Frontier:
-    - Touhou Project and the Yorigami Sisters 
+    - Touhou Project and the Yorigami Sisters
       (Touhou 15.5: Antinomy of Common Flowers, Touhou 17.5: Sunken Fossil World)
-- schwarz: 
+- schwarz:
     - Yorigami Jo'on original MMD Model (https://3d.nicovideo.jp/works/td32247)
     - Yorigami Shion original MMD Model (https://3d.nicovideo.jp/works/td31923)
 - tudhsbf123: Jo'on MMD model port to GTA SA
 - Misaki Yutsuki: Shion MMD model port to GTA SA
 - WarButler, DK22Pac, Junior_Djjr, Ezekiel, Function-X:
-    - CombatFX (Base shootlight FX modified into custom joon_gold and 
+    - CombatFX (Base shootlight FX modified into custom joon_gold and
       shion_misfortune particles via texture and keyvalue edits)
 - Lighthoneygirl:
     - Smoking Mod (Reference for playing secondary animations and cigarette mechanics)
@@ -99,20 +103,12 @@ GTA San Andreas/
 ==============================================
 [DEVELOPMENT & TRANSPARENCY]
 ==============================================
-A lot of the coding, CLEO opcode debugging, and string/data table formatting 
-throughout the development process was heavily AI-assisted.
-
-For dialogue and narrative: character lore, historical context, and intended 
-tone were strictly provided from source material. AI was utilized as an assistive 
-tool to generate initial rough drafts to help bridge linguistic gaps for English 
-slang as an ESL developer. Every block of dialogue was subsequently reviewed, 
-rewritten, and curated by hand to eliminate out-of-character moments.
-
-All systems design, mechanical balance, IPC architecture, and creative 
-direction were conceived, engineered, and finalized by EagleRaviOrange.
+This mod uses AI assistance for CLEO scripting, opcode debugging, and initial
+dialogue drafts. All creative direction, systems architecture, mechanical balance,
+lore integration, and final script edits were directed and verified by EagleRaviOrange.
 
 ==============================================
 [FEEDBACK & BUG REPORTS]
 ==============================================
-If you encounter bugs, crashes, or glaring out-of-character moments, 
+If you encounter bugs, crashes, or glaring out-of-character moments,
 please report them on the GitHub repository issues page or on Reddit (u/grotobuvic)!
