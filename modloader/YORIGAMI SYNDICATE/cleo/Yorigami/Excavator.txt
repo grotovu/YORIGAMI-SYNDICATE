@@ -44,6 +44,7 @@ end
 3@ = 0     // Shion Jump Boost Latch (0 = Ready, 1 = Boosted this jump)
 4@ = 0     // Shion Airborne Landing Grace Timer (ms)
 5@ = 0     // Shion Airborne CP 1 Active Flag
+8@ = 0     // Dive Landing Stumble Latch
 9@ = 0     // Shion Blue Jump Bloom Active Flag
 0007: 10@ = 3.0
 0007: 11@ = -180.0
@@ -60,7 +61,14 @@ end
 // MAIN MONITORING LOOP
 // =========================================================================
 :Excavator_Loop
-0001: wait 10 ms
+if and
+    0039: 0@ == 2
+    0039: 8@ == 2
+then
+    0001: wait 0 ms
+else
+    0001: wait 10 ms
+end
 
 if
     8256: not player $PLAYER_CHAR defined
@@ -124,6 +132,7 @@ then
     3@ = 0
     4@ = 0
     5@ = 0
+    8@ = 0
     9@ = 0
 else
     // =========================================================================
@@ -151,6 +160,43 @@ else
             // Airborne: keep CP 1 active and refresh 400ms landing grace
             4@ = 400
             5@ = 1
+
+            // Arm high-fall stumble once when jumping high or dropping from height
+            if
+                0039: 8@ == 0
+            then
+                if or
+                    0019: 9@ > 0
+                    0039: 3@ == 1
+                    0E42: is_char_doing_task_id $PLAYER_ACTOR 277
+                    0611: actor $PLAYER_ACTOR performing_animation "FALL_fall"
+                    0611: actor $PLAYER_ACTOR performing_animation "FALL_skyDive"
+                then
+                    8@ = 2
+                else
+                    0819: 25@ = actor $PLAYER_ACTOR distance_from_ground
+                    if
+                        0021: 25@ > 2.5
+                    then
+                        8@ = 2
+                    end
+                end
+            end
+
+            // Catch touchdown on slopes/cars if 0818 clears while 0E92 is still true
+            if and
+                0039: 8@ == 2
+                8818: not actor $PLAYER_ACTOR in_air
+            then
+                8@ = 1
+                if
+                    8611: not actor $PLAYER_ACTOR performing_animation "FALL_LAND"
+                then
+                    0792: disembark_instantly_actor $PLAYER_ACTOR
+                    0812: AS_actor $PLAYER_ACTOR perform_animation "FALL_LAND" IFP "PED" framedelta 4.0 loopA 0 lockX 1 lockY 1 lockF 0 time -1
+                end
+            end
+
             0AAA: 28@ = get_script_struct_named 'Y_Graze'
             if
                 0019: 28@ > 0
@@ -260,16 +306,43 @@ else
                 0019: 4@ > 0
             then
                 000E: 4@ -= 10
+                7@ = 0
                 if
-                    0611: actor $PLAYER_ACTOR performing_animation "FALL_collapse"
+                    0039: 8@ == 2
                 then
-                    0687: clear_actor $PLAYER_ACTOR task
+                    7@ = 1
+                else
+                    if
+                        0039: 8@ == 0
+                    then
+                        if or
+                            0611: actor $PLAYER_ACTOR performing_animation "FALL_collapse"
+                            0E42: is_char_doing_task_id $PLAYER_ACTOR 207
+                            0E42: is_char_doing_task_id $PLAYER_ACTOR 208
+                            0E42: is_char_doing_task_id $PLAYER_ACTOR 209
+                        then
+                            7@ = 1
+                        end
+                    end
+                end
+
+                if
+                    0039: 7@ == 1
+                then
+                    8@ = 1
+                    if
+                        8611: not actor $PLAYER_ACTOR performing_animation "FALL_LAND"
+                    then
+                        0792: disembark_instantly_actor $PLAYER_ACTOR
+                        0812: AS_actor $PLAYER_ACTOR perform_animation "FALL_LAND" IFP "PED" framedelta 4.0 loopA 0 lockX 1 lockY 1 lockF 0 time -1
+                    end
                 end
 
                 if
                     8019: not 4@ > 0
                 then
                     4@ = 0
+                    8@ = 0
                     if
                         0039: 5@ == 1
                     then
@@ -284,6 +357,8 @@ else
                         5@ = 0
                     end
                 end
+            else
+                8@ = 0
             end
         end
     else
@@ -296,6 +371,7 @@ else
         end
         3@ = 0
         4@ = 0
+        8@ = 0
         9@ = 0
         if
             0039: 5@ == 1
@@ -934,7 +1010,7 @@ end
 :Dive_Impact
 02AB: set_actor $PLAYER_ACTOR immunities BP 0 FP 1 EP 1 CP 1 MP 0
 083C: set_actor $PLAYER_ACTOR velocity_in_direction_XYZ 0.0 0.0 -2.0
-0687: clear_actor $PLAYER_ACTOR task
+0792: disembark_instantly_actor $PLAYER_ACTOR
 
 00A0: store_actor $PLAYER_ACTOR position_to 14@ 15@ 16@
 0087: 27@ = 16@
@@ -1045,6 +1121,7 @@ end
 
 // Post-landing immunity grace window + expanding golden shockwave corona
 TIMERA = 0
+8@ = 0
 0007: 25@ = 1.5
 :Dive_Grace_Loop
 0001: wait 0 ms
@@ -1057,11 +1134,37 @@ end
 
 02AB: set_actor $PLAYER_ACTOR immunities BP 0 FP 1 EP 1 CP 1 MP 0
 
-// Prevent GTA SA from playing heavy collapse recovery after high-speed fall
+// Play feet-first landing stumble once as soon as the player touches down
 if
-    0611: actor $PLAYER_ACTOR performing_animation "FALL_collapse"
+    0039: 8@ == 0
 then
-    0687: clear_actor $PLAYER_ACTOR task
+    7@ = 0
+    if
+        8818: not actor $PLAYER_ACTOR in_air
+    then
+        7@ = 1
+    else
+        if or
+            0611: actor $PLAYER_ACTOR performing_animation "FALL_collapse"
+            0E42: is_char_doing_task_id $PLAYER_ACTOR 207
+            0E42: is_char_doing_task_id $PLAYER_ACTOR 208
+            0E42: is_char_doing_task_id $PLAYER_ACTOR 209
+        then
+            7@ = 1
+        end
+    end
+
+    if
+        0039: 7@ == 1
+    then
+        8@ = 1
+        if
+            8611: not actor $PLAYER_ACTOR performing_animation "FALL_LAND"
+        then
+            0792: disembark_instantly_actor $PLAYER_ACTOR
+            0812: AS_actor $PLAYER_ACTOR perform_animation "FALL_LAND" IFP "PED" framedelta 4.0 loopA 0 lockX 1 lockY 1 lockF 0 time -1
+        end
+    end
 end
 
 if
@@ -1074,6 +1177,14 @@ end
 
 if
     001B: 450 > TIMERA
+then
+    0002: jump @Dive_Grace_Loop
+end
+
+// Keep fall immunity active until grounded if landing on an exploded car or slope
+if and
+    0039: 8@ == 0
+    001B: 1500 > TIMERA
 then
     0002: jump @Dive_Grace_Loop
 end
@@ -1110,6 +1221,7 @@ end
 3@ = 0
 4@ = 0
 5@ = 0
+8@ = 0
 9@ = 0
 13@ = 0
 0001: wait 400 ms
@@ -1130,6 +1242,7 @@ end
 3@ = 0
 4@ = 0
 5@ = 0
+8@ = 0
 9@ = 0
 0001: wait 250 ms
 0002: jump @Excavator_Loop
