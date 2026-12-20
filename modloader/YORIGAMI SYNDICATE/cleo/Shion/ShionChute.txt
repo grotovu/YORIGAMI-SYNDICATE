@@ -192,10 +192,22 @@ then
     0812: AS_actor 10@ perform_animation "FALL_SKYDIVE" IFP "PARACHUTE" framedelta 1.0 loopA 1 lockX 0 lockY 0 lockF 0 time -1
 end
 
-// Check terrain altitude beneath Shion
+// Check terrain and water surface altitude beneath Shion
 02CE: 18@ = ground_z_at 20@ 21@ 22@
 0087: 19@ = 22@
 0063: 19@ -= 18@ // 19@ = Exact distance to ground
+
+if
+    092E: get_water_height_at 20@ 21@ ignore_waves 1 store_to 24@
+then
+    0087: 25@ = 22@
+    0063: 25@ -= 24@
+    if
+        0025: 19@ > 25@
+    then
+        0087: 19@ = 25@
+    end
+end
 
 // Evaluate canopy altitude or water contact
 if
@@ -207,7 +219,7 @@ end
 if
     04AD: actor 10@ in_water
 then
-    goto @Deploy_Parachute_Canopy
+    goto @Check_Canopy_Action
 end
 
 goto @Fast_Freefall_Loop
@@ -217,49 +229,45 @@ goto @Fast_Freefall_Loop
 // PHASE 2A: CANOPY DECISION GATE (Auto-Hitodama vs Parachute)
 // -------------------------------------------------------------------------
 :Check_Canopy_Action
+0AF0: 26@ = read_int_from_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
 if
-    84AD: not actor 10@ in_water
+    0039: 26@ == 0
 then
-    0AF0: 26@ = read_int_from_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
+    // Condition 1: Episode 18 must have been seen
+    0085: 30@ = 31@
+    000A: 30@ += MEM_LORE_PROGRESS_BIT
+    0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
     if
-        0039: 26@ == 0
+        08B7: test 27@ bit 18
     then
-        // Condition 1: Episode 18 must have been seen
+        // Condition 2: Excavator synergy must be unlocked (Bling & Smasher >= threshold)
         0085: 30@ = 31@
-        000A: 30@ += MEM_LORE_PROGRESS_BIT
+        000A: 30@ += MEM_ALLOC_JOONBLING
         0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
+
+        0085: 30@ = 31@
+        000A: 30@ += MEM_ALLOC_SMASHER
+        0A8D: 28@ = read_memory 30@ size 4 virtual_protect 0
+
+        0AF0: 29@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredBlingPoints"
         if
-            08B7: test 27@ bit 18
+            002B: 0 >= 29@
         then
-            // Condition 2: Excavator synergy must be unlocked (Bling & Smasher >= threshold)
-            0085: 30@ = 31@
-            000A: 30@ += MEM_ALLOC_JOONBLING
-            0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
+            29@ = 10
+        end
 
-            0085: 30@ = 31@
-            000A: 30@ += MEM_ALLOC_SMASHER
-            0A8D: 28@ = read_memory 30@ size 4 virtual_protect 0
+        0AF0: 25@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredSmasherPoints"
+        if
+            002B: 0 >= 25@
+        then
+            25@ = 10
+        end
 
-            0AF0: 29@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredBlingPoints"
-            if
-                002B: 0 >= 29@
-            then
-                29@ = 10
-            end
-
-            0AF0: 25@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredSmasherPoints"
-            if
-                002B: 0 >= 25@
-            then
-                25@ = 10
-            end
-
-            if and
-                002D: 27@ >= 29@
-                002D: 28@ >= 25@
-            then
-                goto @Execute_Canopy_Hitodama_Morph
-            end
+        if and
+            002D: 27@ >= 29@
+            002D: 28@ >= 25@
+        then
+            goto @Execute_Canopy_Hitodama_Morph
         end
     end
 end
