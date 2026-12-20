@@ -73,26 +73,43 @@ end
 if
     0019: 16@ > 0
 then
-    // Only Mode 3 (Death) is allowed to interrupt active chatter
-    if
-        8039: not 10@ == 3
-    then
-        0A93: terminate_this_custom_script
-    end
-
-    // Tier 4 Master Theater / Menus are completely inviolable even on death
+    // Tier 4 Master Theater / Menus are completely inviolable
     if
         04B5: 16@ >= 4
     then
         0A93: terminate_this_custom_script
     end
+
+    if
+        0039: 10@ == 12
+    then
+        // Canopy morph is Priority 3: yield to Priority 3+
+        if
+            04B5: 16@ >= 3
+        then
+            0A93: terminate_this_custom_script
+        end
+    else
+        // Only Mode 3 (Death) is allowed to interrupt active chatter up to Tier 3
+        if
+            8039: not 10@ == 3
+        then
+            0A93: terminate_this_custom_script
+        end
+    end
 end
 
-// Only preempt ambient chatter if reacting to Shion's death
+// Preempt ambient chatter for Priority 3 events
 if
     0039: 10@ == 3
 then
     {$INCLUDE clear_all_chat.txt}
+end
+
+if
+    0039: 10@ == 12
+then
+    {$INCLUDE clear_ambient.txt}
 end
 
 // =========================================================================
@@ -3678,6 +3695,54 @@ then
     end
 
     0001: wait 2500 ms
+    0A93: terminate_this_custom_script
+end
+
+// =========================================================================
+// MODE 12: POST-EP18 CANOPY ALTITUDE SILENT HITODAMA MORPH
+// =========================================================================
+if
+    0039: 10@ == 12
+then
+    0085: 30@ = 31@
+    000A: 30@ += MEM_PRIORITY_LOCK
+    0A8C: write_memory 30@ size 4 value 3 virtual_protect 0
+    03EB: clear_small_messages_only
+
+    0209: 1@ = random_int_in_ranges 0 3
+    if
+        0039: 1@ == 0
+    then
+        0ADF: add_text_label "Y_CHM0" text "~b~Shion: ~s~\"Not splatting on the pavement today... I'll just float.\""
+        09C1: add_next_text_to_brief_history 1
+        00BC: show_text_highpriority GXT 'Y_CHM0' time 3000 flag 1
+    end
+    if
+        0039: 1@ == 1
+    then
+        0ADF: add_text_label "Y_CHM1" text "~b~Shion: ~s~\"Freefall's over. Turning into a flame beats paying eight hundred bucks.\""
+        09C1: add_next_text_to_brief_history 1
+        00BC: show_text_highpriority GXT 'Y_CHM1' time 3000 flag 1
+    end
+    if
+        0039: 1@ == 2
+    then
+        0ADF: add_text_label "Y_CHM2" text "~b~Shion: ~s~\"The ground's getting close... on second thought, I wanna live.\""
+        09C1: add_next_text_to_brief_history 1
+        00BC: show_text_highpriority GXT 'Y_CHM2' time 3000 flag 1
+    end
+
+    0001: wait 3000 ms
+    0085: 30@ = 31@
+    000A: 30@ += MEM_PRIORITY_LOCK
+    0A8D: 24@ = read_memory 30@ size 4 virtual_protect 0
+    if
+        0039: 24@ == 3
+    then
+        0085: 30@ = 31@
+        000A: 30@ += MEM_PRIORITY_LOCK
+        0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
+    end
     0A93: terminate_this_custom_script
 end
 

@@ -137,4 +137,5 @@ const
     MEM_TAG_SWITCH_REQ = 476
     MEM_MELEE_DM = 480
     MEM_JACK_TARGET_CAR = 484     // Target Vehicle Handle for Hitodama Carjack (0 = None)
+    MEM_CHUTE_MORPH_REQ = 488     // Silent Auto-Hitodama Morph Request from ShionChute (0 = Idle, 1 = Requested)
 end

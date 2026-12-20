@@ -1,6 +1,7 @@
 {$CLEO .c}
 {$USE CLEO+}
 {$USE memory}
+{$USE ini}
 
 0000: NOP
 script_name "Sh_Chut"
@@ -11,9 +12,12 @@ script_name "Sh_Chut"
 const
     MEM_SHION_BUSY = 4            // Formerly 708
     MEM_PRIORITY_LOCK = 20        // Formerly 765
+    MEM_ALLOC_JOONBLING = 36      // Jo'on's Bling points
+    MEM_ALLOC_SMASHER = 40        // Car Smasher points
     MEM_LORE_PROGRESS_BIT = 244   // Lore completion bitmask
     MEM_SKYDIVE_LANDED = 288      // Live session touchdown signal
     MEM_SHION_CHUTE_OBJ = 408     // Parachute Canopy Object Handle
+    MEM_CHUTE_MORPH_REQ = 488     // Silent Auto-Hitodama Morph Request
 end
 
 :Connect_To_Brain
@@ -193,11 +197,11 @@ end
 0087: 19@ = 22@
 0063: 19@ -= 18@ // 19@ = Exact distance to ground
 
-// Deploy canopy once below 65 meters above ground (or if over water)!
+// Evaluate canopy altitude or water contact
 if
     8021: not 19@ > 65.0
 then
-    goto @Deploy_Parachute_Canopy
+    goto @Check_Canopy_Action
 end
 
 if
@@ -210,7 +214,104 @@ goto @Fast_Freefall_Loop
 
 
 // -------------------------------------------------------------------------
-// PHASE 2: CANOPY DEPLOYMENT (Pulls chute at 65m above ground)
+// PHASE 2A: CANOPY DECISION GATE (Auto-Hitodama vs Parachute)
+// -------------------------------------------------------------------------
+:Check_Canopy_Action
+if
+    84AD: not actor 10@ in_water
+then
+    0AF0: 26@ = read_int_from_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
+    if
+        0039: 26@ == 0
+    then
+        // Condition 1: Episode 18 must have been seen
+        0085: 30@ = 31@
+        000A: 30@ += MEM_LORE_PROGRESS_BIT
+        0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
+        if
+            08B7: test 27@ bit 18
+        then
+            // Condition 2: Excavator synergy must be unlocked (Bling & Smasher >= threshold)
+            0085: 30@ = 31@
+            000A: 30@ += MEM_ALLOC_JOONBLING
+            0A8D: 27@ = read_memory 30@ size 4 virtual_protect 0
+
+            0085: 30@ = 31@
+            000A: 30@ += MEM_ALLOC_SMASHER
+            0A8D: 28@ = read_memory 30@ size 4 virtual_protect 0
+
+            0AF0: 29@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredBlingPoints"
+            if
+                002B: 0 >= 29@
+            then
+                29@ = 10
+            end
+
+            0AF0: 25@ = read_int_from_ini_file "cleo\YorigamiPerks.ini" section "Excavator" key "RequiredSmasherPoints"
+            if
+                002B: 0 >= 25@
+            then
+                25@ = 10
+            end
+
+            if and
+                002D: 27@ >= 29@
+                002D: 28@ >= 25@
+            then
+                goto @Execute_Canopy_Hitodama_Morph
+            end
+        end
+    end
+end
+goto @Deploy_Parachute_Canopy
+
+
+:Execute_Canopy_Hitodama_Morph
+// Keep fall immunity active across the 1-frame SpawnShion handoff
+02AB: set_actor 10@ immunities BP 0 FP 1 EP 0 CP 1 MP 0
+0575: set_actor 10@ pinned_position 0
+04EF: release_animation "PARACHUTE"
+0249: release_model #PARACHUTE
+
+0085: 30@ = 31@
+000A: 30@ += MEM_SHION_BUSY
+0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
+
+0085: 30@ = 31@
+000A: 30@ += MEM_CHUTE_MORPH_REQ
+0A8C: write_memory 30@ size 4 value 1 virtual_protect 0
+
+// Wait briefly for SpawnShion to destroy the ped and terminate Sh_Chut
+TIMERA = 0
+:Wait_Canopy_Morph_Handoff
+wait 25
+if or
+    8256: not player $PLAYER_CHAR defined
+    8019: not 10@ > 0
+    856D: not actor 10@ defined
+    0118: actor 10@ dead
+then
+    0085: 30@ = 31@
+    000A: 30@ += MEM_CHUTE_MORPH_REQ
+    0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
+    goto @Cleanup_Skydiving
+end
+
+if
+    001B: 500 > TIMERA
+then
+    goto @Wait_Canopy_Morph_Handoff
+end
+
+// Fallback cleanup if SpawnShion could not process the morph in time
+0085: 30@ = 31@
+000A: 30@ += MEM_CHUTE_MORPH_REQ
+0A8C: write_memory 30@ size 4 value 0 virtual_protect 0
+goto @Cleanup_Skydiving
+
+
+// -------------------------------------------------------------------------
+// PHASE 2B: CANOPY DEPLOYMENT (Pulls chute at 65m above ground)
 // -------------------------------------------------------------------------
 :Deploy_Parachute_Canopy
 // Billing & Dialogue
