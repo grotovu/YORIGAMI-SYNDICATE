@@ -566,9 +566,25 @@ then
             gosub @Refresh_Shion_Menu_Text
         end
 
-        // Row 5: <- Prev Page (Q)
+        // Row 5: Post-Ep18 Skydive Mode (0 = Hitodama <-> 1 = Parachute)
         if
             15@ == 5
+        then
+            0AF0: 21@ = read_int_from_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
+            if
+                21@ == 1
+            then
+                21@ = 0
+            else
+                21@ = 1
+            end
+            0AF1: write_int 21@ to_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
+            gosub @Refresh_Shion_Menu_Text
+        end
+
+        // Row 6: <- Prev Page (Q)
+        if
+            15@ == 6
         then
             11@ = 0
             15@ = 0
@@ -576,9 +592,9 @@ then
             gosub @Refresh_Shion_Menu_Text
         end
 
-        // Row 6: Exit Menu
+        // Row 7: Exit Menu
         if
-            15@ == 6
+            15@ == 7
         then
             goto @Close_Shion_Menu
         end
@@ -765,15 +781,25 @@ then
         0ADF: add_text_label "SH_P4" text "Jo'on Idle Smoking: ~r~DISABLED"
     end
 
-    // Row 5: Prev Page
-    0ADF: add_text_label "SH_P5" text "<- Prev Page [Press Q]"
+    // Row 5: Post-Ep18 Skydive Mode
+    0AF0: 21@ = read_int_from_ini_file "cleo\Shion.ini" section "Parachute" key "StillChuteAfterEp18"
+    if
+        21@ == 1
+    then
+        0ADF: add_text_label "SH_P5" text "Post-Ep18 Skydive: ~y~PARACHUTE"
+    else
+        0ADF: add_text_label "SH_P5" text "Post-Ep18 Skydive: ~b~HITODAMA"
+    end
 
-    // Row 6: Exit Menu
+    // Row 6: Prev Page
+    0ADF: add_text_label "SH_P6" text "<- Prev Page [Press Q]"
+
+    // Row 7: Exit Menu
     0ADF: add_text_label "SH_EXIT" text "Exit Menu"
 
     // Load Column 0 (Exact 12 data entries)
-    08DB: set_panel 1@ column 0 header 'SH_COL' data 'SH_P0' 'SH_P1' 'SH_P2' 'SH_P3' 'SH_P4' 'SH_P5' 'SH_EXIT' 'DUMMY' 'DUMMY' 'DUMMY' 'DUMMY' 'DUMMY'
-    08D9: set_panel 1@ row 7 enable 0
+    08DB: set_panel 1@ column 0 header 'SH_COL' data 'SH_P0' 'SH_P1' 'SH_P2' 'SH_P3' 'SH_P4' 'SH_P5' 'SH_P6' 'SH_EXIT' 'DUMMY' 'DUMMY' 'DUMMY' 'DUMMY'
+    08D9: set_panel 1@ row 7 enable 1
     090E: set_panel 1@ active_row 15@
 end
 return
